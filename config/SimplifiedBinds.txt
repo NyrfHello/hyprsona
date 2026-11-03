@@ -100,18 +100,41 @@ hl.bind(mainMod .. " + ALT + Right", hl.dsp.window.swap({ direction = "r" }))
 hl.bind(mainMod .. " + ALT + Up",    hl.dsp.window.swap({ direction = "u" }))
 hl.bind(mainMod .. " + ALT + Down",  hl.dsp.window.swap({ direction = "d" }))
 
--- Minimize / Restore via special:minimized
-local is_minimized = false
-hl.bind(mainMod .. " + grave", function()
-    if not is_minimized then
-        hl.dispatch(hl.dsp.window.tag({ tag = "+minimized" }))
+-- Track minimize state for slots 1 to 5
+local is_minimized = { false, false, false, false, false }
+
+local function toggle_minimize(slot)
+    local tag = "minimized_" .. slot
+
+    if not is_minimized[slot] then
+        hl.dispatch(hl.dsp.window.tag({ tag = "+" .. tag }))
         hl.dispatch(hl.dsp.window.move({ workspace = "special:minimized", follow = false }))
-        is_minimized = true
+        is_minimized[slot] = true
     else
-        hl.dispatch(hl.dsp.window.move({ window = "tag:minimized", workspace = "+0", follow = true }))
-        hl.dispatch(hl.dsp.window.tag({ window = "tag:minimized", tag = "-minimized" }))
-        is_minimized = false
+        hl.dispatch(hl.dsp.window.move({ window = "tag:" .. tag, workspace = "+0", follow = true }))
+        hl.dispatch(hl.dsp.window.tag({ window = "tag:" .. tag, tag = "-" .. tag }))
+        is_minimized[slot] = false
     end
+
+    -- Return to the default keymap after toggling
+    hl.dispatch(hl.dsp.submap("reset"))
+end
+
+-- Enter the minimize submap on Win + grave
+hl.bind(mainMod .. " + grave", hl.dsp.submap("minimize_slots"))
+
+hl.define_submap("minimize_slots", function()
+    for i = 1, 5 do
+        local key = tostring(i)
+
+        -- Works whether you release Win or keep holding Win while pressing 1-5
+        hl.bind(key, function() toggle_minimize(i) end)
+        hl.bind(mainMod .. " + " .. key, function() toggle_minimize(i) end)
+    end
+
+    -- Exit the submap cleanly if Escape or any other key is pressed
+    hl.bind("escape", hl.dsp.submap("reset"))
+    hl.bind("catchall", hl.dsp.submap("reset"))
 end)
 
 -- Zoom
