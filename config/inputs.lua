@@ -7,8 +7,8 @@ hl.config({
         repeat_delay = 300,
         repeat_rate = 40,
         touchpad = {
-          scroll_factor = 0.2,
-          natural_scroll = true,    -- coba true dulu
+        scroll_factor = 0.2,
+        natural_scroll = true,    -- coba true dulu
         }
     },
     -- Uncomment the section below to enable software cursors; this can help with cursor display or behavior issues
