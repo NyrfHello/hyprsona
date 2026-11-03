@@ -347,9 +347,9 @@ end
 -- end
 
 -- Relative Workspace Navigation (Next, Previous, and Next Empty Workspace on Current Monitor)
-hl.bind(mainMod .. " + CONTROL + Right",  hl.dsp.focus({ workspace = "m+1" }))
-hl.bind(mainMod .. " + CONTROL + Left",   hl.dsp.focus({ workspace = "m-1" }))
-hl.bind(mainMod .. " + CONTROL + Down",   hl.dsp.focus({ workspace = "emptym" }))
+hl.bind(mainMod .. " + SHIFT + Right",  hl.dsp.focus({ workspace = "m+1" }))
+hl.bind(mainMod .. " + SHIFT + Left",   hl.dsp.focus({ workspace = "m-1" }))
+hl.bind(mainMod .. " + SHIFT + Down",   hl.dsp.focus({ workspace = "emptym" }))
 
 -- Mouse Wheel Workspace Cycling on Current Monitor
 -- hl.bind(mainMod .. " + SHIFT + mouse_down", hl.dsp.focus({ workspace = "m-1" }))
