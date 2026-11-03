@@ -273,8 +273,8 @@ hl.bind(mainMod .. " + SHIFT + N",     hl.dsp.exec_cmd("kitty -e ncdu"))
 hl.bind(mainMod .. " + SHIFT + U",     hl.dsp.exec_cmd('(printf "#!/bin/sh\\ntrue\\n" > /tmp/locked && chmod +x /tmp/locked && pkexec /tmp/locked) && kitty -e cachyos-hello'))
 
 -- Local XAMPP Web Server Start / Stop
-hl.bind(mainMod .. " + SHIFT + X",     hl.dsp.exec_cmd("sh -c '(printf \"#!/bin/sh\\n/opt/lampp/lampp start && chown -R %s:%s /opt/lampp/htdocs\\n\" \"$USER\" \"$USER\" > /tmp/locked && chmod +x /tmp/locked && pkexec /tmp/locked) && xdg-open http://localhost'"))
-hl.bind(mainMod .. " + ALT + X",       hl.dsp.exec_cmd("sh -c 'printf \"#!/bin/sh\\n/opt/lampp/lampp stop\\n\" > /tmp/locked && chmod +x /tmp/locked && pkexec /tmp/locked'"))
+hl.bind(mainMod .. " + SHIFT + X",     hl.dsp.exec_cmd("sh -c '(printf \"#!/bin/sh\\n/opt/lampp/lampp start && chown -R %s:%s /opt/lampp/htdocs\\n\" \"$USER\" \"$USER\" > /tmp/locked && chmod +x /tmp/locked && pkexec /tmp/locked) && (noctalia msg notification-show \"XAMPP\" \"XAMPP Started\" 2>/dev/null || notify-send \"XAMPP\" \"XAMPP Started\")'"))
+hl.bind(mainMod .. " + ALT + X",       hl.dsp.exec_cmd("sh -c '(printf \"#!/bin/sh\\n/opt/lampp/lampp stop\\n\" > /tmp/locked && chmod +x /tmp/locked && pkexec /tmp/locked) && (noctalia msg notification-show \"XAMPP\" \"XAMPP Stopped\" 2>/dev/null || notify-send \"XAMPP\" \"XAMPP Stopped\")'"))
 
 -- Browser & Web Application Shortcuts (60-minute unlock session cache; 1-minute for Incognito)
 hl.bind(mainMod .. " + SHIFT + S",     hl.dsp.exec_cmd('([ -n "$(find /tmp/.lock_browser -mmin -60 2>/dev/null)" ] || (printf "#!/bin/sh\\ntouch /tmp/.lock_browser\\n" > /tmp/locked && chmod +x /tmp/locked && pkexec /tmp/locked)) && ' .. BROWSER), { description = "Open browser" })
