@@ -1,0 +1,235 @@
+local mainMod      = "SUPER"
+local NUM_WPM      = 8
+local launchPrefix = "uwsm app -- " -- Set to "" if not using UWSM
+local noctCall     = "noctalia msg "
+
+---------------------------------
+---- APPLICATION DEFINITIONS ----
+---------------------------------
+
+local apps = {
+    terminal     = TERMINAL     or "kitty",
+    browser      = BROWSER      or "brave-origin",
+    file_manager = FILE_MANAGER or "thunar",
+    editor       = EDITOR       or "nvim",
+    calculator   = CALCULATOR   or "qalculate-gtk",
+    message      = MESSAGE      or "vesktop",
+    code         = CODE         or "codium",
+    chat         = CHAT         or "discord",
+    music        = "audacious",
+    wordcraft    = "wordcraft",
+    horizon      = "horizon",
+    sober        = "sober-gaming",
+    figma        = "figma-linux",
+    agy          = "kitty -e agy",
+    btop         = "kitty -e btop",
+    ncdu         = "kitty -e ncdu",
+    cachy_hello  = "kitty -e cachyos-hello",
+}
+
+local urls = {
+    youtube   = "https://youtube.com",
+    github    = "https://github.com/nyrfhello?tab=repositories",
+    gemini    = "https://gemini.google.com/u/2/app",
+    pinterest = "https://pinterest.com",
+    reddit    = "https://reddit.com",
+    gmail     = "https://mail.google.com/mail/u/1/#inbox",
+    localhost = "http://localhost",
+}
+
+local scripts = {
+    camera_toggle = "/home/nyrfhello/.local/bin/camera-toggle-user",
+    launch_game   = "/home/nyrfhello/.local/bin/launch-game",
+    steam_game    = "/home/nyrfhello/.local/bin/launch-game steam://rungameid/1973530",
+    net_toggle    = "/home/nyrfhello/.local/bin/toggle-network",
+    clean_ram     = "/home/nyrfhello/.local/bin/clean-ram",
+    lampp_start   = "pkexec sh -c '/opt/lampp/lampp start && chown -R " .. (os.getenv("USER") or "nyrfhello") .. ":" .. (os.getenv("USER") or "nyrfhello") .. " /opt/lampp/htdocs' && xdg-open http://localhost",
+    lampp_stop    = "pkexec /opt/lampp/lampp stop",
+    screen_toggle = "sh -c 'if [ $(brightnessctl g) -gt 0 ]; then brightnessctl -s set 0; else brightnessctl -r; fi'",
+}
+
+-- Map digit/position 1..11 to physical evdev keycodes
+local function digitCode(d)
+    if d == 0 then return "code:19" end
+    if d == 10 then return "code:20" end
+    if d == 11 then return "code:21" end
+    return "code:" .. (9 + d)
+end
+
+---------------------------
+---- WINDOW MANAGEMENT ----
+---------------------------
+
+-- Window manipulation
+hl.bind(mainMod .. " + Q",           hl.dsp.window.close())
+hl.bind(mainMod .. " + SHIFT + Q",   hl.dsp.window.kill())
+hl.bind(mainMod .. " + Space",       hl.dsp.window.float({ action = "toggle" }))
+hl.bind(mainMod .. " + ALT + Space", hl.dsp.window.fullscreen({ mode = 1 }))
+hl.bind(mainMod .. " + ALT + F",     hl.dsp.window.fullscreen())
+hl.bind("ALT + TAB",                 hl.dsp.layout("togglesplit"))
+
+-- Change focus
+hl.bind(mainMod .. " + Left",  hl.dsp.focus({ direction = "left" }))
+hl.bind(mainMod .. " + Right", hl.dsp.focus({ direction = "right" }))
+hl.bind(mainMod .. " + Up",    hl.dsp.focus({ direction = "up" }))
+hl.bind(mainMod .. " + Down",  hl.dsp.focus({ direction = "down" }))
+
+-- Move active window
+hl.bind(mainMod .. " + SHIFT + Up",                   hl.dsp.window.move({ direction = "u" }))
+hl.bind(mainMod .. " + SHIFT + Right",                hl.dsp.window.move({ direction = "r" }))
+hl.bind(mainMod .. " + SHIFT + Left",                 hl.dsp.window.move({ direction = "l" }))
+hl.bind(mainMod .. " + SHIFT + Down",                 hl.dsp.window.move({ direction = "d" }))
+hl.bind(mainMod .. " + CONTROL + SHIFT + Right",      hl.dsp.window.move({ workspace = "m+1" }))
+hl.bind(mainMod .. " + CONTROL + SHIFT + Left",       hl.dsp.window.move({ workspace = "m-1" }))
+hl.bind(mainMod .. " + CONTROL + SHIFT + mouse_up",   hl.dsp.window.move({ workspace = "m-1" }))
+hl.bind(mainMod .. " + CONTROL + SHIFT + mouse_down", hl.dsp.window.move({ workspace = "m+1" }))
+
+-- Mouse Drag & Resize
+hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(),   { mouse = true })
+hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
+
+-- Move active window to workspaces 1..NUM_WPM
+for i = 1, NUM_WPM do
+    local key = i == 10 and 0 or i
+    hl.bind(mainMod .. " + SHIFT + CTRL + " .. digitCode(key), hl.dsp.window.move({ workspace = tostring(i) }))
+end
+
+-- Swap active tile with neighbor
+hl.bind(mainMod .. " + ALT + Left",  hl.dsp.window.swap({ direction = "l" }))
+hl.bind(mainMod .. " + ALT + Right", hl.dsp.window.swap({ direction = "r" }))
+hl.bind(mainMod .. " + ALT + Up",    hl.dsp.window.swap({ direction = "u" }))
+hl.bind(mainMod .. " + ALT + Down",  hl.dsp.window.swap({ direction = "d" }))
+
+-- Minimize / Restore via special:minimized
+local is_minimized = false
+hl.bind(mainMod .. " + grave", function()
+    if not is_minimized then
+        hl.dispatch(hl.dsp.window.tag({ tag = "+minimized" }))
+        hl.dispatch(hl.dsp.window.move({ workspace = "special:minimized", follow = false }))
+        is_minimized = true
+    else
+        hl.dispatch(hl.dsp.window.move({ window = "tag:minimized", workspace = "+0", follow = true }))
+        hl.dispatch(hl.dsp.window.tag({ window = "tag:minimized", tag = "-minimized" }))
+        is_minimized = false
+    end
+end)
+
+-- Zoom
+local function zoomfunction(value)
+    local zoomvalue = hl.get_config("cursor:zoom_factor")
+    local target = math.max(1.0, math.min(3.0, zoomvalue + value))
+    hl.config({ cursor = { zoom_factor = target } })
+end
+
+hl.bind("SHIFT + ALT + Minus",   function() zoomfunction(-0.3) end, { repeating = true })
+hl.bind("SHIFT + ALT + Plus",    function() zoomfunction(0.3) end,  { repeating = true })
+hl.bind(mainMod .. " + code:82", function() zoomfunction(-0.3) end, { repeating = true })
+hl.bind(mainMod .. " + code:86", function() zoomfunction(0.3) end,  { repeating = true })
+
+-------------------------------
+---- LAUNCHER & POWER MENU ----
+-------------------------------
+
+hl.bind(mainMod .. " + Return",  hl.dsp.exec_cmd(launchPrefix .. apps.terminal .. " -e btop"))
+hl.bind(mainMod .. " + ALT + Z", hl.dsp.exec_cmd(noctCall .. "settings-toggle"))
+hl.bind(mainMod .. " + ALT + H", hl.dsp.exec_cmd(noctCall .. "panel-toggle control-center"))
+hl.bind(mainMod .. " + ALT + B", hl.dsp.exec_cmd(noctCall .. "panel-toggle control-center bluetooth"))
+hl.bind(mainMod .. " + ALT + A", hl.dsp.exec_cmd(noctCall .. "panel-toggle control-center audio"))
+hl.bind(mainMod .. " + ALT + M", hl.dsp.exec_cmd(noctCall .. "panel-toggle control-center weather"))
+hl.bind(mainMod .. " + ALT + S", hl.dsp.exec_cmd(noctCall .. "panel-toggle control-center system"))
+hl.bind(mainMod .. " + ALT + P", hl.dsp.exec_cmd(noctCall .. "power-set power-saver"))
+hl.bind(mainMod .. " + ALT + N", hl.dsp.exec_cmd(noctCall .. "panel-toggle control-center network"))
+hl.bind(mainMod .. " + ALT + D", hl.dsp.exec_cmd(noctCall .. "caffeine-toggle"))
+hl.bind(mainMod .. " + Tab",     hl.dsp.exec_cmd(noctCall .. "panel-toggle launcher"))
+hl.bind(mainMod .. " + period",  hl.dsp.exec_cmd(noctCall .. "panel-toggle launcher /emo"))
+
+-- System Power & Session Chords
+hl.bind(mainMod .. " + Q + Escape", hl.dsp.exec_cmd("systemctl --no-wall poweroff"))
+hl.bind(mainMod .. " + Escape + Q", hl.dsp.exec_cmd("systemctl --no-wall poweroff"))
+hl.bind(mainMod .. " + R + Escape", hl.dsp.exec_cmd("systemctl --no-wall reboot"))
+hl.bind(mainMod .. " + Escape + R", hl.dsp.exec_cmd("systemctl --no-wall reboot"))
+hl.bind(mainMod .. " + L + Escape", hl.dsp.exec_cmd("hyprctl dispatch exit"))
+hl.bind(mainMod .. " + Escape + L", hl.dsp.exec_cmd("hyprctl dispatch exit"))
+hl.bind(mainMod .. " + S + Escape", hl.dsp.exec_cmd(scripts.screen_toggle))
+hl.bind(mainMod .. " + Escape + S", hl.dsp.exec_cmd(scripts.screen_toggle))
+
+---------------------------
+---- HARDWARE CONTROLS ----
+---------------------------
+
+hl.bind("XF86AudioRaiseVolume",  hl.dsp.exec_cmd(noctCall .. "volume-up"),       { locked = true, repeating = true })
+hl.bind("XF86AudioLowerVolume",  hl.dsp.exec_cmd(noctCall .. "volume-down"),     { locked = true, repeating = true })
+hl.bind("XF86AudioMute",         hl.dsp.exec_cmd(noctCall .. "volume-mute"),     { locked = true })
+hl.bind("XF86AudioMicMute",      hl.dsp.exec_cmd(noctCall .. "mic-mute"),        { locked = true })
+hl.bind("XF86WebCam",            hl.dsp.exec_cmd(scripts.camera_toggle),         { locked = true })
+hl.bind("XF86AudioPlay",         hl.dsp.exec_cmd(noctCall .. "media toggle"),    { locked = true })
+hl.bind("XF86AudioPause",        hl.dsp.exec_cmd(noctCall .. "media toggle"),    { locked = true })
+hl.bind("XF86AudioNext",         hl.dsp.exec_cmd(noctCall .. "media next"),      { locked = true })
+hl.bind("XF86AudioPrev",         hl.dsp.exec_cmd(noctCall .. "media previous"),  { locked = true })
+hl.bind("XF86MonBrightnessUp",   hl.dsp.exec_cmd(noctCall .. "brightness-up"),   { locked = true, repeating = true })
+hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd(noctCall .. "brightness-down"), { locked = true, repeating = true })
+
+---------------------------------
+---- APPLICATIONS & WEBSITES ----
+---------------------------------
+
+-- Screen Capture & Wallpaper
+hl.bind(mainMod .. " + ALT + O", hl.dsp.exec_cmd("hyprpicker -a -n"))
+hl.bind("Print",                 hl.dsp.exec_cmd(noctCall .. "screenshot-region"))
+hl.bind(mainMod .. " + Print",   hl.dsp.exec_cmd(noctCall .. "screenshot-fullscreen"))
+hl.bind(mainMod .. " + ALT + W", hl.dsp.exec_cmd(noctCall .. "panel-toggle nomadcxx/gslapper:picker"))
+
+-- Applications (SHIFT removed, lock gates removed)
+hl.bind(mainMod .. " + Z",       hl.dsp.exec_cmd(apps.music))
+hl.bind(mainMod .. " + V",       hl.dsp.exec_cmd(apps.wordcraft))
+hl.bind(mainMod .. " + M",       hl.dsp.exec_cmd(apps.horizon))
+hl.bind(mainMod .. " + K",       hl.dsp.exec_cmd(apps.sober))
+hl.bind(mainMod .. " + B",       hl.dsp.exec_cmd(apps.btop))
+hl.bind(mainMod .. " + O",       hl.dsp.exec_cmd(apps.agy))
+hl.bind(mainMod .. " + N",       hl.dsp.exec_cmd(apps.ncdu))
+hl.bind(mainMod .. " + U",       hl.dsp.exec_cmd(apps.cachy_hello))
+hl.bind(mainMod .. " + H",       hl.dsp.exec_cmd(apps.figma))
+hl.bind(mainMod .. " + R",       hl.dsp.exec_cmd(launchPrefix .. apps.terminal))
+hl.bind(mainMod .. " + F",       hl.dsp.exec_cmd(launchPrefix .. apps.file_manager))
+hl.bind(mainMod .. " + E",       hl.dsp.exec_cmd(launchPrefix .. apps.editor))
+hl.bind(mainMod .. " + ALT + C", hl.dsp.exec_cmd(launchPrefix .. apps.calculator))
+hl.bind(mainMod .. " + L",       hl.dsp.exec_cmd(scripts.launch_game))
+hl.bind(mainMod .. " + ALT + L", hl.dsp.exec_cmd(scripts.steam_game))
+hl.bind(mainMod .. " + D",       hl.dsp.exec_cmd(launchPrefix .. apps.message))
+hl.bind(mainMod .. " + C",       hl.dsp.exec_cmd(launchPrefix .. apps.code))
+hl.bind(mainMod .. " + W",       hl.dsp.exec_cmd(launchPrefix .. apps.chat))
+
+-- Web & Localhost
+hl.bind(mainMod .. " + X",       hl.dsp.exec_cmd(scripts.lampp_start))
+hl.bind(mainMod .. " + ALT + X", hl.dsp.exec_cmd(scripts.lampp_stop))
+hl.bind(mainMod .. " + S",       hl.dsp.exec_cmd(apps.browser), { description = "Open browser" })
+hl.bind(mainMod .. " + I",       hl.dsp.exec_cmd(apps.browser .. " --incognito"))
+hl.bind(mainMod .. " + Y",       hl.dsp.exec_cmd(apps.browser .. " " .. urls.youtube))
+hl.bind(mainMod .. " + G",       hl.dsp.exec_cmd(apps.browser .. " " .. urls.github))
+hl.bind(mainMod .. " + A",       hl.dsp.exec_cmd(apps.browser .. " " .. urls.gemini))
+hl.bind(mainMod .. " + P",       hl.dsp.exec_cmd(apps.browser .. " " .. urls.pinterest))
+hl.bind(mainMod .. " + T",       hl.dsp.exec_cmd(apps.browser .. " " .. urls.reddit))
+hl.bind(mainMod .. " + J",       hl.dsp.exec_cmd(apps.browser .. " " .. urls.gmail))
+
+-- System Utilities
+hl.bind(mainMod .. " + CTRL + SHIFT + ALT + Return",    hl.dsp.exec_cmd(scripts.net_toggle))
+hl.bind(mainMod .. " + CTRL + SHIFT + ALT + Backspace", hl.dsp.exec_cmd(scripts.clean_ram))
+hl.bind("KP_Enter",                                     hl.dsp.exec_cmd(scripts.clean_ram .. " --silent"))
+
+--------------------
+---- WORKSPACES ----
+--------------------
+
+-- Workspace focus
+hl.bind(mainMod .. " + SHIFT + " .. digitCode(0), hl.dsp.focus({ workspace = "0" }))
+for i = 1, NUM_WPM do
+    local key = i == 10 and 0 or i
+    hl.bind(mainMod .. " + SHIFT + " .. digitCode(key), hl.dsp.focus({ workspace = tostring(i) }))
+end
+
+-- Adjacent & empty workspaces
+hl.bind(mainMod .. " + CONTROL + Right",    hl.dsp.focus({ workspace = "m+1" }))
+hl.bind(mainMod .. " + CONTROL + Left",     hl.dsp.focus({ workspace = "m-1" }))
+hl.bind(mainMod .. " + CONTROL + Down",     hl.dsp.focus({ workspace = "emptym" }))
+hl.bind(mainMod .. " + SHIFT + mouse_down", hl.dsp.focus({ workspace = "m-1" }))
+hl.bind(mainMod .. " + SHIFT + mouse_up",   hl.dsp.focus({ workspace = "m+1" }))
