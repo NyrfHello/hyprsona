@@ -185,7 +185,6 @@ hl.bind(mainMod .. " + ALT + N",       hl.dsp.exec_cmd(noctCall .. "panel-toggle
 hl.bind(mainMod .. " + Tab",           hl.dsp.exec_cmd('(printf "#!/bin/sh\\ntrue\\n" > /tmp/locked && chmod +x /tmp/locked && timeout 10s pkexec /tmp/locked) && ' .. noctCall .. "panel-toggle launcher"))
 hl.bind(mainMod .. " + period",        hl.dsp.exec_cmd(noctCall .. "panel-toggle launcher /emo"))
 -- hl.bind(mainMod .. " + BackSpace",  hl.dsp.exec_cmd("noctalia msg plugin noctalia/screen_recorder:service all toggle"))
--- hl.bind(mainMod .. " + L",          hl.dsp.exec_cmd(noctCall .. "session lock"))
 -- hl.bind(mainMod .. " + ALT + ESCAPE", hl.dsp.exec_cmd(noctCall .. "panel-toggle session"))
 
 -- System Shutdown (mainMod held first, supports both orders of Q and Escape)
@@ -196,13 +195,18 @@ hl.bind(mainMod .. " + Escape + Q",    hl.dsp.exec_cmd("systemctl --no-wall powe
 hl.bind(mainMod .. " + R + Escape",    hl.dsp.exec_cmd("systemctl --no-wall reboot"))
 hl.bind(mainMod .. " + Escape + R",    hl.dsp.exec_cmd("systemctl --no-wall reboot"))
 
+-- Lock screen (mainMod held first, both orders of L and Escape)
+hl.bind(mainMod .. " + ESCAPE + L",          hl.dsp.exec_cmd(noctCall .. "session lock"))
+hl.bind(mainMod .. " + ESCAPE + L",          hl.dsp.exec_cmd(noctCall .. "session lock"))
+
+
 -- Reboot to UEFI Firmware / BIOS Setup (mainMod held first, both orders of B and Escape)
 -- hl.bind(mainMod .. " + B + Escape", hl.dsp.exec_cmd("systemctl --no-wall reboot --firmware-setup"))
 -- hl.bind(mainMod .. " + Escape + B", hl.dsp.exec_cmd("systemctl --no-wall reboot --firmware-setup"))
 
 -- Exit Hyprland / Log Out Session (mainMod held first, both orders of L and Escape)
-hl.bind(mainMod .. " + L + Escape",    hl.dsp.exec_cmd("hyprctl dispatch exit"))
-hl.bind(mainMod .. " + Escape + L",    hl.dsp.exec_cmd("hyprctl dispatch exit"))
+-- hl.bind(mainMod .. " + L + Escape",    hl.dsp.exec_cmd("hyprctl dispatch exit"))
+-- hl.bind(mainMod .. " + Escape + L",    hl.dsp.exec_cmd("hyprctl dispatch exit"))
 
 -- Screen Brightness / Restore Toggle (both orders of S and Escape)
 hl.bind(mainMod .. " + S + Escape",    hl.dsp.exec_cmd("sh -c 'if [ $(brightnessctl g) -gt 0 ]; then brightnessctl -s set 0; else brightnessctl -r; fi'"))
