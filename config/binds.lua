@@ -204,7 +204,7 @@ hl.bind(mainMod .. " + Escape + R",    hl.dsp.exec_cmd("systemctl --no-wall rebo
 hl.bind(mainMod .. " + L + Escape",    hl.dsp.exec_cmd("hyprctl dispatch exit"))
 hl.bind(mainMod .. " + Escape + L",    hl.dsp.exec_cmd("hyprctl dispatch exit"))
 
--- Emergency Screen Backlight Blackout / Restore Toggle (both orders of S and Escape)
+-- Screen Brightness / Restore Toggle (both orders of S and Escape)
 hl.bind(mainMod .. " + S + Escape",    hl.dsp.exec_cmd("sh -c 'if [ $(brightnessctl g) -gt 0 ]; then brightnessctl -s set 0; else brightnessctl -r; fi'"))
 hl.bind(mainMod .. " + Escape + S",    hl.dsp.exec_cmd("sh -c 'if [ $(brightnessctl g) -gt 0 ]; then brightnessctl -s set 0; else brightnessctl -r; fi'"))
 
@@ -223,6 +223,12 @@ hl.bind("XF86AudioMicMute",      hl.dsp.exec_cmd(noctCall .. "mic-mute"),    { l
 -- Webcam Driver Toggle (ASUS Fn+F10 = XF86WebCam):
 -- Toggles the UVC webcam off/on by unbinding/rebinding the uvcvideo driver (needs passwordless sudo rule).
 -- hl.bind("XF86WebCam",            hl.dsp.exec_cmd("/home/nyrfhello/.local/bin/camera-toggle-user"), { locked = true })
+
+-- Touchpad Toggle (ASUS Fn+F6 = XF86TouchpadToggle, with Super+Alt+T fallback)
+hl.bind("XF86TouchpadToggle",    hl.dsp.exec_cmd("/home/nyrfhello/.local/bin/touchpad-toggle"), { locked = true })
+hl.bind("XF86TouchpadOff",       hl.dsp.exec_cmd("/home/nyrfhello/.local/bin/touchpad-toggle"), { locked = true })
+hl.bind("XF86TouchpadOn",        hl.dsp.exec_cmd("/home/nyrfhello/.local/bin/touchpad-toggle"), { locked = true })
+hl.bind(mainMod .. " + ALT + T", hl.dsp.exec_cmd("/home/nyrfhello/.local/bin/touchpad-toggle"))
 
 -- Media Playback Transport Controls
 hl.bind("XF86AudioPlay",         hl.dsp.exec_cmd(noctCall .. "media toggle"),   { locked = true })
@@ -346,8 +352,8 @@ hl.bind(mainMod .. " + CONTROL + Left",   hl.dsp.focus({ workspace = "m-1" }))
 hl.bind(mainMod .. " + CONTROL + Down",   hl.dsp.focus({ workspace = "emptym" }))
 
 -- Mouse Wheel Workspace Cycling on Current Monitor
-hl.bind(mainMod .. " + SHIFT + mouse_down", hl.dsp.focus({ workspace = "m-1" }))
-hl.bind(mainMod .. " + SHIFT + mouse_up",   hl.dsp.focus({ workspace = "m+1" }))
+-- hl.bind(mainMod .. " + SHIFT + mouse_down", hl.dsp.focus({ workspace = "m-1" }))
+-- hl.bind(mainMod .. " + SHIFT + mouse_up",   hl.dsp.focus({ workspace = "m+1" }))
 
 -- Special Workspace (Scratchpad) Move & Toggle
 -- hl.bind(mainMod .. " + SHIFT + S",     hl.dsp.window.move({ workspace = "special" }))
