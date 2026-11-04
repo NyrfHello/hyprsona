@@ -326,10 +326,6 @@ hl.bind(mainMod .. " + SHIFT + W",     hl.dsp.exec_cmd('(printf "#!/bin/sh\\ntru
 -- hl.bind(mainMod .. " + ALT + " .. digitCode(0), hl.dsp.focus({ monitor = MONITOR0 }))
 
 -- Absolute Workspace Focus (Supports both SUPER + SHIFT and SHIFT + SUPER modifier orders)
--- Workspace 0
-hl.bind(mainMod .. " + SHIFT + " .. digitCode(0),     hl.dsp.focus({ workspace = "0" }))
-hl.bind("SHIFT + " .. mainMod .. " + " .. digitCode(0), hl.dsp.focus({ workspace = "0" }))
-
 -- Workspaces 1..NUM_WPM
 for i = 1, NUM_WPM do
     local key = i == 10 and 0 or i
@@ -339,8 +335,7 @@ for i = 1, NUM_WPM do
     hl.bind("SHIFT + " .. mainMod .. " + " .. digitCode(key), hl.dsp.focus({ workspace = tostring(i) }))
 end
 
--- Alternative Workspace Focus Using SUPER + ALT (0..NUM_WPM)
--- hl.bind(mainMod .. " + ALT + " .. digitCode(0), hl.dsp.focus({ workspace = "0" }))
+-- Alternative Workspace Focus Using SUPER + ALT (1..NUM_WPM)
 -- for i = 1, NUM_WPM do
 --     local key = i == 10 and 0 or i
 --     hl.bind(mainMod .. " + ALT + " .. digitCode(key), hl.dsp.focus({ workspace = tostring(i) }))
