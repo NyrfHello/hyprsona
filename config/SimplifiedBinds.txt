@@ -90,8 +90,7 @@ hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 
 -- Move active window to workspaces 1..NUM_WPM
 for i = 1, NUM_WPM do
-    local key = i == 10 and 0 or i
-    hl.bind(mainMod .. " + SHIFT + CTRL + " .. digitCode(key), hl.dsp.window.move({ workspace = tostring(i) }))
+    hl.bind(mainMod .. " + SHIFT + CTRL + " .. digitCode(i), hl.dsp.window.move({ workspace = tostring(i) }))
 end
 
 -- Swap active tile with neighbor
@@ -245,8 +244,7 @@ hl.bind("KP_Enter",                                     hl.dsp.exec_cmd(scripts.
 
 -- Workspace focus
 for i = 1, NUM_WPM do
-    local key = i == 10 and 0 or i
-    hl.bind(mainMod .. " + SHIFT + " .. digitCode(key), hl.dsp.focus({ workspace = tostring(i) }))
+    hl.bind(mainMod .. " + SHIFT + " .. digitCode(i), hl.dsp.focus({ workspace = tostring(i) }))
 end
 
 -- Adjacent & empty workspaces

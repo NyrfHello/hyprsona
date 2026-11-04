@@ -98,8 +98,7 @@ hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 
 -- Move Active Window to Workspaces (1..NUM_WPM) and Follow Focus
 for i = 1, NUM_WPM do
-    local key = i == 10 and 0 or i
-    hl.bind(mainMod .. " + SHIFT + CTRL + " .. digitCode(key), hl.dsp.window.move({ workspace = tostring(i) }))
+    hl.bind(mainMod .. " + SHIFT + CTRL + " .. digitCode(i), hl.dsp.window.move({ workspace = tostring(i) }))
 end
 
 -- Swap Active Tile Directly with Adjacent Neighbor (Left, Right, Up, Down)
@@ -113,8 +112,7 @@ hl.bind(mainMod .. " + ALT + Down",  hl.dsp.window.swap({ direction = "d" }))
 
 -- Move Active Window Silently to Workspaces (1..NUM_WPM) Without Following Focus
 -- for i = 1, NUM_WPM do
---     local key = i == 10 and 0 or i
---     hl.bind(mainMod .. " + SHIFT + ALT + " .. digitCode(key), hl.dsp.window.move({ workspace = tostring(i), follow = false }))
+--     hl.bind(mainMod .. " + SHIFT + ALT + " .. digitCode(i), hl.dsp.window.move({ workspace = tostring(i), follow = false }))
 -- end
 
 -- Window Minimize / Restore Toggle:
@@ -328,17 +326,15 @@ hl.bind(mainMod .. " + SHIFT + W",     hl.dsp.exec_cmd('(printf "#!/bin/sh\\ntru
 -- Absolute Workspace Focus (Supports both SUPER + SHIFT and SHIFT + SUPER modifier orders)
 -- Workspaces 1..NUM_WPM
 for i = 1, NUM_WPM do
-    local key = i == 10 and 0 or i
     -- SUPER + SHIFT
-    hl.bind(mainMod .. " + SHIFT + " .. digitCode(key),     hl.dsp.focus({ workspace = tostring(i) }))
+    hl.bind(mainMod .. " + SHIFT + " .. digitCode(i),     hl.dsp.focus({ workspace = tostring(i) }))
     -- SHIFT + SUPER
-    hl.bind("SHIFT + " .. mainMod .. " + " .. digitCode(key), hl.dsp.focus({ workspace = tostring(i) }))
+    hl.bind("SHIFT + " .. mainMod .. " + " .. digitCode(i), hl.dsp.focus({ workspace = tostring(i) }))
 end
 
 -- Alternative Workspace Focus Using SUPER + ALT (1..NUM_WPM)
 -- for i = 1, NUM_WPM do
---     local key = i == 10 and 0 or i
---     hl.bind(mainMod .. " + ALT + " .. digitCode(key), hl.dsp.focus({ workspace = tostring(i) }))
+--     hl.bind(mainMod .. " + ALT + " .. digitCode(i), hl.dsp.focus({ workspace = tostring(i) }))
 -- end
 
 -- Relative Workspace Navigation (Next, Previous, and Next Empty Workspace on Current Monitor)
