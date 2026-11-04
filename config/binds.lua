@@ -42,8 +42,8 @@ end
 
 -- Window Lifecycle & Layout States (Close, Kill, Float, Fullscreen, Split)
 -- hl.bind(mainMod .. " + Escape",    hl.dsp.exec_cmd("hyprctl kill"))
-hl.bind(mainMod .. " + Q",            hl.dsp.window.close())
-hl.bind(mainMod .. " + SHIFT + Q",    hl.dsp.window.kill())
+hl.bind(mainMod .. " + SHIFT + Q",            hl.dsp.window.close())
+hl.bind(mainMod .. " + CTRL + SHIFT + Q",    hl.dsp.window.kill())
 hl.bind(mainMod .. " + Space",        hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mainMod .. " + ALT + Space",  hl.dsp.window.fullscreen({ mode = 1 }))
 hl.bind(mainMod .. " + ALT + F",      hl.dsp.window.fullscreen())
@@ -118,7 +118,7 @@ hl.bind(mainMod .. " + ALT + Down",  hl.dsp.window.swap({ direction = "d" }))
 -- Tags the focused window as "+minimized" and stashes it in "special:minimized"
 local is_minimized = false
 
-hl.bind(mainMod .. " + grave", function()
+hl.bind(mainMod .. " + SHIFT + grave", function()
     if not is_minimized then
         -- 1. Minimize the currently focused window
         hl.dispatch(hl.dsp.window.tag({ tag = "+minimized" }))
@@ -179,8 +179,10 @@ hl.bind(mainMod .. " + ALT + M",       hl.dsp.exec_cmd(noctCall .. "panel-toggle
 hl.bind(mainMod .. " + ALT + S",       hl.dsp.exec_cmd(noctCall .. "panel-toggle control-center system"))
 hl.bind(mainMod .. " + ALT + P",       hl.dsp.exec_cmd('noctalia msg power-set power-saver'))
 hl.bind(mainMod .. " + ALT + N",       hl.dsp.exec_cmd(noctCall .. "panel-toggle control-center network"))
-hl.bind(mainMod .. " + Tab",           hl.dsp.exec_cmd('(printf "#!/bin/sh\\ntrue\\n" > /tmp/locked && chmod +x /tmp/locked && timeout 10s pkexec /tmp/locked) && ' .. noctCall .. "panel-toggle launcher"))
+hl.bind(mainMod .. " + SHIFT + Tab",           hl.dsp.exec_cmd('(printf "#!/bin/sh\\ntrue\\n" > /tmp/locked && chmod +x /tmp/locked && timeout 10s pkexec /tmp/locked) && ' .. noctCall .. "panel-toggle launcher"))
 hl.bind(mainMod .. " + period",        hl.dsp.exec_cmd(noctCall .. "panel-toggle launcher /emo"))
+hl.bind(mainMod .. " + ALT + U",     hl.dsp.exec_cmd('(printf "#!/bin/sh\\ntrue\\n" > /tmp/locked && chmod +x /tmp/locked && pkexec /tmp/locked) && kitty -e cachyos-hello'))
+
 -- hl.bind(mainMod .. " + BackSpace",  hl.dsp.exec_cmd("noctalia msg plugin noctalia/screen_recorder:service all toggle"))
 -- hl.bind(mainMod .. " + L",          hl.dsp.exec_cmd(noctCall .. "session lock"))
 -- hl.bind(mainMod .. " + ALT + ESCAPE", hl.dsp.exec_cmd(noctCall .. "panel-toggle session"))
@@ -198,8 +200,12 @@ hl.bind(mainMod .. " + Escape + R",    hl.dsp.exec_cmd("systemctl --no-wall rebo
 -- hl.bind(mainMod .. " + Escape + B", hl.dsp.exec_cmd("systemctl --no-wall reboot --firmware-setup"))
 
 -- Exit Hyprland / Log Out Session (mainMod held first, both orders of L and Escape)
-hl.bind(mainMod .. " + L + Escape",    hl.dsp.exec_cmd("hyprctl dispatch exit"))
-hl.bind(mainMod .. " + Escape + L",    hl.dsp.exec_cmd("hyprctl dispatch exit"))
+hl.bind(mainMod .. " + E + Escape",    hl.dsp.exec_cmd("hyprctl dispatch exit"))
+hl.bind(mainMod .. " + Escape + E",    hl.dsp.exec_cmd("hyprctl dispatch exit"))
+
+-- Screenlock Noctalia (mainMod held first, both orders of L and Escape)
+hl.bind(mainMod .. " + L + Escape",          hl.dsp.exec_cmd(noctCall .. "session lock"))
+hl.bind(mainMod .. " + Escape + L",          hl.dsp.exec_cmd(noctCall .. "session lock"))
 
 -- Screen Brightness / Restore Toggle (both orders of S and Escape)
 hl.bind(mainMod .. " + S + Escape",    hl.dsp.exec_cmd("sh -c 'if [ $(brightnessctl g) -gt 0 ]; then brightnessctl -s set 0; else brightnessctl -r; fi'"))
@@ -212,8 +218,8 @@ hl.bind(mainMod .. " + Escape + S",    hl.dsp.exec_cmd("sh -c 'if [ $(brightness
 -- ============================================================================
 
 -- Volume & Microphone Controls
-hl.bind("XF86AudioRaiseVolume",  hl.dsp.exec_cmd(noctCall .. "volume-up"),   { locked = true, repeating = true })
-hl.bind("XF86AudioLowerVolume",  hl.dsp.exec_cmd(noctCall .. "volume-down"), { locked = true, repeating = true })
+hl.bind("XF86AudioRaiseVolume",  hl.dsp.exec_cmd(noctCall .. "volume-up 1"),   { locked = true, repeating = true })
+hl.bind("XF86AudioLowerVolume",  hl.dsp.exec_cmd(noctCall .. "volume-down 1"), { locked = true, repeating = true })
 hl.bind("XF86AudioMute",         hl.dsp.exec_cmd(noctCall .. "volume-mute"), { locked = true })
 hl.bind("XF86AudioMicMute",      hl.dsp.exec_cmd(noctCall .. "mic-mute"),    { locked = true }) -- Fn+F8: mute/unmute mic
 
@@ -234,8 +240,8 @@ hl.bind("XF86AudioNext",         hl.dsp.exec_cmd(noctCall .. "media next"),     
 hl.bind("XF86AudioPrev",         hl.dsp.exec_cmd(noctCall .. "media previous"), { locked = true })
 
 -- Display Backlight Brightness Controls
-hl.bind("XF86MonBrightnessUp",   hl.dsp.exec_cmd(noctCall .. "brightness-up"),   { locked = true, repeating = true })
-hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd(noctCall .. "brightness-down"), { locked = true, repeating = true })
+hl.bind("XF86MonBrightnessUp",   hl.dsp.exec_cmd(noctCall .. "brightness-up 1"),   { locked = true, repeating = true })
+hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd(noctCall .. "brightness-down 1"), { locked = true, repeating = true })
 
 
 -- ============================================================================
@@ -267,7 +273,7 @@ hl.bind(mainMod .. " + SHIFT + K",     hl.dsp.exec_cmd('(printf "#!/bin/sh\\ntru
 hl.bind(mainMod .. " + SHIFT + B",     hl.dsp.exec_cmd("kitty -e btop"))
 hl.bind(mainMod .. " + SHIFT + O",     hl.dsp.exec_cmd('(printf "#!/bin/sh\\ntrue\\n" > /tmp/locked && chmod +x /tmp/locked && pkexec /tmp/locked) && kitty -e agy'))
 hl.bind(mainMod .. " + SHIFT + N",     hl.dsp.exec_cmd("kitty -e ncdu"))
-hl.bind(mainMod .. " + SHIFT + U",     hl.dsp.exec_cmd('(printf "#!/bin/sh\\ntrue\\n" > /tmp/locked && chmod +x /tmp/locked && pkexec /tmp/locked) && kitty -e cachyos-hello'))
+hl.bind(mainMod .. " + SHIFT + U",     hl.dsp.exec_cmd('(printf "#!/bin/sh\\ntrue\\n" > /tmp/locked && chmod +x /tmp/locked && pkexec /tmp/locked) && unityhub'))
 
 -- Local XAMPP Web Server Start / Stop
 hl.bind(mainMod .. " + SHIFT + X",     hl.dsp.exec_cmd("sh -c '(printf \"#!/bin/sh\\n/opt/lampp/lampp start && chown -R %s:%s /opt/lampp/htdocs\\n\" \"$USER\" \"$USER\" > /tmp/locked && chmod +x /tmp/locked && pkexec /tmp/locked) && (noctalia msg notification-show \"XAMPP\" \"XAMPP Started\" 2>/dev/null || notify-send \"XAMPP\" \"XAMPP Started\")'"))
@@ -358,3 +364,6 @@ hl.bind(mainMod .. " + ALT + D",                        hl.dsp.exec_cmd('noctali
 -- System Memory / RAM Cache Flush (Interactive & Silent Numpad Trigger)
 hl.bind(mainMod .. " + CTRL + SHIFT + ALT + Backspace", hl.dsp.exec_cmd('/home/nyrfhello/.local/bin/clean-ram'))
 hl.bind("KP_Enter",                                     hl.dsp.exec_cmd('/home/nyrfhello/.local/bin/clean-ram --silent'))
+
+-- Silent Faillock Lockout Failsafe Reset
+hl.bind(mainMod .. " + CTRL + SHIFT + ALT + mouse:273",  hl.dsp.exec_cmd('/home/nyrfhello/.local/bin/faillock-failsafe'))

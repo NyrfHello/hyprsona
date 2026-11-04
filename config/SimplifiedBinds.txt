@@ -179,8 +179,8 @@ hl.bind(mainMod .. " + Escape + S", hl.dsp.exec_cmd(scripts.screen_toggle))
 ---- HARDWARE CONTROLS ----
 ---------------------------
 
-hl.bind("XF86AudioRaiseVolume",  hl.dsp.exec_cmd(noctCall .. "volume-up"),       { locked = true, repeating = true })
-hl.bind("XF86AudioLowerVolume",  hl.dsp.exec_cmd(noctCall .. "volume-down"),     { locked = true, repeating = true })
+hl.bind("XF86AudioRaiseVolume",  hl.dsp.exec_cmd(noctCall .. "volume-up 1"),       { locked = true, repeating = true })
+hl.bind("XF86AudioLowerVolume",  hl.dsp.exec_cmd(noctCall .. "volume-down 1"),     { locked = true, repeating = true })
 hl.bind("XF86AudioMute",         hl.dsp.exec_cmd(noctCall .. "volume-mute"),     { locked = true })
 hl.bind("XF86AudioMicMute",      hl.dsp.exec_cmd(noctCall .. "mic-mute"),        { locked = true })
 hl.bind("XF86WebCam",            hl.dsp.exec_cmd(scripts.camera_toggle),         { locked = true })
@@ -188,8 +188,8 @@ hl.bind("XF86AudioPlay",         hl.dsp.exec_cmd(noctCall .. "media toggle"),   
 hl.bind("XF86AudioPause",        hl.dsp.exec_cmd(noctCall .. "media toggle"),    { locked = true })
 hl.bind("XF86AudioNext",         hl.dsp.exec_cmd(noctCall .. "media next"),      { locked = true })
 hl.bind("XF86AudioPrev",         hl.dsp.exec_cmd(noctCall .. "media previous"),  { locked = true })
-hl.bind("XF86MonBrightnessUp",   hl.dsp.exec_cmd(noctCall .. "brightness-up"),   { locked = true, repeating = true })
-hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd(noctCall .. "brightness-down"), { locked = true, repeating = true })
+hl.bind("XF86MonBrightnessUp",   hl.dsp.exec_cmd(noctCall .. "brightness-up 1"),   { locked = true, repeating = true })
+hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd(noctCall .. "brightness-down 1"), { locked = true, repeating = true })
 
 ---------------------------------
 ---- APPLICATIONS & WEBSITES ----
@@ -237,6 +237,7 @@ hl.bind(mainMod .. " + J",       hl.dsp.exec_cmd(apps.browser .. " " .. urls.gma
 hl.bind(mainMod .. " + CTRL + SHIFT + ALT + Return",    hl.dsp.exec_cmd(scripts.net_toggle))
 hl.bind(mainMod .. " + CTRL + SHIFT + ALT + Backspace", hl.dsp.exec_cmd(scripts.clean_ram))
 hl.bind("KP_Enter",                                     hl.dsp.exec_cmd(scripts.clean_ram .. " --silent"))
+hl.bind(mainMod .. " + CTRL + SHIFT + ALT + KP_Enter",  hl.dsp.exec_cmd("/home/nyrfhello/.local/bin/faillock-failsafe"))
 
 --------------------
 ---- WORKSPACES ----
