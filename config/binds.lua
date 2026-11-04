@@ -22,7 +22,6 @@ local MONITOR5 = MONITOR5 or "5"
 local MONITOR6 = MONITOR6 or "6"
 local MONITOR7 = MONITOR7 or "7"
 local MONITOR8 = MONITOR8 or "8"
-local MONITOR0 = MONITOR0 or "0"
 
 -- AZERTY Keyboard Layout Fix:
 -- Maps logical digit/position (0..11) to physical evdev keycodes
