@@ -74,15 +74,64 @@ local function confirm_locked()
     end
 end
 
-local function bind_locked(key, target_cmd, opts, raw_command)
+local function is_cached(group, duration)
+    if not group or not duration or duration <= 0 then
+        return false
+    end
+    local path = "/tmp/.lock_" .. group
+    local f = io.open(path, "r")
+    if not f then return false end
+    local content = f:read("*a")
+    f:close()
+    local ts = tonumber(content)
+    if not ts then
+        os.remove(path)
+        return false
+    end
+    if (os.time() - ts) < duration then
+        return true
+    else
+        os.remove(path)
+        return false
+    end
+end
+
+local function bind_locked(key, target_cmd, opts, group, duration, raw_command)
     local full_cmd
     if raw_command then
         full_cmd = target_cmd
+    elseif group and duration and duration > 0 then
+        local cache_file = "/tmp/.lock_" .. group
+        full_cmd = string.format(
+            '(printf "#!/bin/sh\\ntrue\\n" > /tmp/locked && chmod +x /tmp/locked && timeout 7.5s pkexec /tmp/locked && rm -f /tmp/locked && date +%%%%s > %s && (sleep %d && rm -f %s >/dev/null 2>&1 &)) >/dev/null 2>&1 && (%s)',
+            cache_file, duration, cache_file, target_cmd
+        )
     else
-        full_cmd = '(printf "#!/bin/sh\\ntrue\\n" > /tmp/locked && chmod +x /tmp/locked && timeout 7.5s pkexec /tmp/locked) && ' .. target_cmd
+        full_cmd = string.format(
+            '(printf "#!/bin/sh\\ntrue\\n" > /tmp/locked && chmod +x /tmp/locked && timeout 7.5s pkexec /tmp/locked && rm -f /tmp/locked) >/dev/null 2>&1 && (%s)',
+            target_cmd
+        )
     end
-    table.insert(locked_binds, { key = key, cmd = full_cmd, opts = opts })
-    hl.bind(key, function() prepare_locked(full_cmd) end, opts)
+
+    local function on_trigger()
+        if is_cached(group, duration) then
+            hl.exec_cmd(target_cmd)
+        else
+            prepare_locked(full_cmd)
+        end
+    end
+
+    local function on_submap()
+        if is_cached(group, duration) then
+            cancel_locked()
+            hl.exec_cmd(target_cmd)
+        else
+            prepare_locked(full_cmd)
+        end
+    end
+
+    table.insert(locked_binds, { key = key, on_submap = on_submap, opts = opts })
+    hl.bind(key, on_trigger, opts)
 end
 
 
@@ -328,22 +377,22 @@ hl.bind(mainMod .. " + SHIFT + N",     hl.dsp.exec_cmd("kitty -e ncdu"))
 bind_locked(mainMod .. " + SHIFT + U", "unityhub")
 
 -- Local XAMPP Web Server Start / Stop
-bind_locked(mainMod .. " + SHIFT + X", "sh -c '(printf \"#!/bin/sh\\n/opt/lampp/lampp start && chown -R " .. (os.getenv("USER") or "nyrfhello") .. ":" .. (os.getenv("USER") or "nyrfhello") .. " /opt/lampp/htdocs\\n\" > /tmp/locked && chmod +x /tmp/locked && timeout 10s pkexec /tmp/locked) && (noctalia msg notification-show \"XAMPP\" \"XAMPP Started\" 2>/dev/null || notify-send \"XAMPP\" \"XAMPP Started\")'", nil, true)
-bind_locked(mainMod .. " + ALT + X",   "sh -c '(printf \"#!/bin/sh\\n/opt/lampp/lampp stop\\n\" > /tmp/locked && chmod +x /tmp/locked && timeout 10s pkexec /tmp/locked) && (noctalia msg notification-show \"XAMPP\" \"XAMPP Stopped\" 2>/dev/null || notify-send \"XAMPP\" \"XAMPP Stopped\")'", nil, true)
+bind_locked(mainMod .. " + SHIFT + X", "sh -c '(printf \"#!/bin/sh\\n/opt/lampp/lampp start && chown -R " .. (os.getenv("USER") or "nyrfhello") .. ":" .. (os.getenv("USER") or "nyrfhello") .. " /opt/lampp/htdocs\\n\" > /tmp/locked && chmod +x /tmp/locked && timeout 7.5s pkexec /tmp/locked && rm -f /tmp/locked) >/dev/null 2>&1 && (noctalia msg notification-show \"XAMPP\" \"XAMPP Started\" 2>/dev/null || notify-send \"XAMPP\" \"XAMPP Started\")'", nil, nil, nil, true)
+bind_locked(mainMod .. " + ALT + X",   "sh -c '(printf \"#!/bin/sh\\n/opt/lampp/lampp stop\\n\" > /tmp/locked && chmod +x /tmp/locked && timeout 7.5s pkexec /tmp/locked && rm -f /tmp/locked) >/dev/null 2>&1 && (noctalia msg notification-show \"XAMPP\" \"XAMPP Stopped\" 2>/dev/null || notify-send \"XAMPP\" \"XAMPP Stopped\")'", nil, nil, nil, true)
 
--- Browser & Web Application Shortcuts (Session caches removed, 2.5s right-click confirmation gate)
-bind_locked(mainMod .. " + SHIFT + S", BROWSER, { description = "Open browser" })
-bind_locked(mainMod .. " + SHIFT + Y", BROWSER .. " https://youtube.com")
-bind_locked(mainMod .. " + SHIFT + G", BROWSER .. " https://github.com/nyrfhello?tab=repositories")
-bind_locked(mainMod .. " + SHIFT + A", BROWSER .. " https://gemini.google.com/u/2/app")
-bind_locked(mainMod .. " + SHIFT + P", BROWSER .. " https://pinterest.com")
-bind_locked(mainMod .. " + SHIFT + T", BROWSER .. " https://reddit.com")
-bind_locked(mainMod .. " + SHIFT + J", BROWSER .. " https://mail.google.com/mail/u/1/#inbox")
+-- Browser & Web Application Shortcuts (30-minute shared unlock grace period; Incognito is standalone)
+bind_locked(mainMod .. " + SHIFT + S", BROWSER, { description = "Open browser" }, "browser", 1800)
+bind_locked(mainMod .. " + SHIFT + Y", BROWSER .. " https://youtube.com", nil, "browser", 1800)
+bind_locked(mainMod .. " + SHIFT + G", BROWSER .. " https://github.com/nyrfhello?tab=repositories", nil, "browser", 1800)
+bind_locked(mainMod .. " + SHIFT + A", BROWSER .. " https://gemini.google.com/u/2/app", nil, "browser", 1800)
+bind_locked(mainMod .. " + SHIFT + P", BROWSER .. " https://pinterest.com", nil, "browser", 1800)
+bind_locked(mainMod .. " + SHIFT + T", BROWSER .. " https://reddit.com", nil, "browser", 1800)
+bind_locked(mainMod .. " + SHIFT + J", BROWSER .. " https://mail.google.com/mail/u/1/#inbox", nil, "browser", 1800)
 bind_locked(mainMod .. " + SHIFT + H", "figma-linux")
 bind_locked(mainMod .. " + SHIFT + I", BROWSER .. " --incognito")
 
--- Core Desktop Apps (Terminal, File Manager, Editor, Calculator, Games, Messaging & IDE)
-bind_locked(mainMod .. " + SHIFT + R", launchPrefix .. TERMINAL)
+-- Core Desktop Apps (Terminal has 30-second grace period; others standalone)
+bind_locked(mainMod .. " + SHIFT + R", launchPrefix .. TERMINAL, nil, "terminal", 30)
 bind_locked(mainMod .. " + SHIFT + F", launchPrefix .. " " .. FILE_MANAGER)
 bind_locked(mainMod .. " + SHIFT + E", launchPrefix .. " " .. EDITOR)
 hl.bind(mainMod .. " + ALT + C",       hl.dsp.exec_cmd(launchPrefix .. CALCULATOR))
@@ -446,7 +495,7 @@ hl.define_submap("locked_confirm", function()
 
     -- Allow switching to another locked shortcut seamlessly within the 2.5s window
     for _, b in ipairs(locked_binds) do
-        hl.bind(b.key, function() prepare_locked(b.cmd) end, b.opts)
+        hl.bind(b.key, b.on_submap, b.opts)
     end
 
     -- Any other mouse button immediately cancels
