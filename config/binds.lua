@@ -74,37 +74,25 @@ local function confirm_locked()
     end
 end
 
-local function is_cached(group, duration)
-    if not group or not duration or duration <= 0 then
-        return false
-    end
-    local path = "/tmp/.lock_" .. group
-    local f = io.open(path, "r")
-    if not f then return false end
-    local content = f:read("*a")
-    f:close()
-    local ts = tonumber(content)
-    if not ts then
-        os.remove(path)
-        return false
-    end
-    if (os.time() - ts) < duration then
-        return true
-    else
-        os.remove(path)
-        return false
-    end
+local browser_lock  = "/tmp/.lock_browser"
+local browser_check = 'test -n "$(find /tmp/.lock_browser -mmin -30 2>/dev/null)"'
+
+local term_lock     = "/tmp/.lock_term"
+local term_check    = "test -n \"$(find /tmp/.lock_term -newermt '-30 seconds' 2>/dev/null)\""
+
+local function is_cached(check_cmd)
+    if not check_cmd then return false end
+    return os.execute(check_cmd) == true
 end
 
-local function bind_locked(key, target_cmd, opts, group, duration, raw_command)
+local function bind_locked(key, target_cmd, opts, lock_file, check_cmd, raw_command)
     local full_cmd
     if raw_command then
         full_cmd = target_cmd
-    elseif group and duration and duration > 0 then
-        local cache_file = "/tmp/.lock_" .. group
+    elseif lock_file then
         full_cmd = string.format(
-            '(printf "#!/bin/sh\\ntrue\\n" > /tmp/locked && chmod +x /tmp/locked && timeout 7.5s pkexec /tmp/locked && rm -f /tmp/locked && date +%%s > %s) >/dev/null 2>&1 && (%s)',
-            cache_file, target_cmd
+            '(printf "#!/bin/sh\\ntrue\\n" > /tmp/locked && chmod +x /tmp/locked && timeout 7.5s pkexec /tmp/locked && rm -f /tmp/locked && touch %s) >/dev/null 2>&1 && (%s)',
+            lock_file, target_cmd
         )
     else
         full_cmd = string.format(
@@ -114,7 +102,7 @@ local function bind_locked(key, target_cmd, opts, group, duration, raw_command)
     end
 
     local function on_trigger()
-        if is_cached(group, duration) then
+        if is_cached(check_cmd) then
             hl.exec_cmd(target_cmd)
         else
             prepare_locked(full_cmd)
@@ -122,7 +110,7 @@ local function bind_locked(key, target_cmd, opts, group, duration, raw_command)
     end
 
     local function on_submap()
-        if is_cached(group, duration) then
+        if is_cached(check_cmd) then
             cancel_locked()
             hl.exec_cmd(target_cmd)
         else
@@ -380,19 +368,19 @@ bind_locked(mainMod .. " + SHIFT + U", "unityhub")
 bind_locked(mainMod .. " + SHIFT + X", "sh -c '(printf \"#!/bin/sh\\n/opt/lampp/lampp start && chown -R " .. (os.getenv("USER") or "nyrfhello") .. ":" .. (os.getenv("USER") or "nyrfhello") .. " /opt/lampp/htdocs\\n\" > /tmp/locked && chmod +x /tmp/locked && timeout 7.5s pkexec /tmp/locked && rm -f /tmp/locked) >/dev/null 2>&1 && (noctalia msg notification-show \"XAMPP\" \"XAMPP Started\" 2>/dev/null || notify-send \"XAMPP\" \"XAMPP Started\")'", nil, nil, nil, true)
 bind_locked(mainMod .. " + ALT + X",   "sh -c '(printf \"#!/bin/sh\\n/opt/lampp/lampp stop\\n\" > /tmp/locked && chmod +x /tmp/locked && timeout 7.5s pkexec /tmp/locked && rm -f /tmp/locked) >/dev/null 2>&1 && (noctalia msg notification-show \"XAMPP\" \"XAMPP Stopped\" 2>/dev/null || notify-send \"XAMPP\" \"XAMPP Stopped\")'", nil, nil, nil, true)
 
--- Browser & Web Application Shortcuts (30-minute shared unlock grace period; Incognito is standalone)
-bind_locked(mainMod .. " + SHIFT + S", BROWSER, { description = "Open browser" }, "browser", 1800)
-bind_locked(mainMod .. " + SHIFT + Y", BROWSER .. " https://youtube.com", nil, "browser", 1800)
-bind_locked(mainMod .. " + SHIFT + G", BROWSER .. " https://github.com/nyrfhello?tab=repositories", nil, "browser", 1800)
-bind_locked(mainMod .. " + SHIFT + A", BROWSER .. " https://gemini.google.com/u/2/app", nil, "browser", 1800)
-bind_locked(mainMod .. " + SHIFT + P", BROWSER .. " https://pinterest.com", nil, "browser", 1800)
-bind_locked(mainMod .. " + SHIFT + T", BROWSER .. " https://reddit.com", nil, "browser", 1800)
-bind_locked(mainMod .. " + SHIFT + J", BROWSER .. " https://mail.google.com/mail/u/1/#inbox", nil, "browser", 1800)
+-- Browser & Web Application Shortcuts (30-minute Linux find grace period; Incognito is standalone)
+bind_locked(mainMod .. " + SHIFT + S", BROWSER, { description = "Open browser" }, browser_lock, browser_check)
+bind_locked(mainMod .. " + SHIFT + Y", BROWSER .. " https://youtube.com", nil, browser_lock, browser_check)
+bind_locked(mainMod .. " + SHIFT + G", BROWSER .. " https://github.com/nyrfhello?tab=repositories", nil, browser_lock, browser_check)
+bind_locked(mainMod .. " + SHIFT + A", BROWSER .. " https://gemini.google.com/u/2/app", nil, browser_lock, browser_check)
+bind_locked(mainMod .. " + SHIFT + P", BROWSER .. " https://pinterest.com", nil, browser_lock, browser_check)
+bind_locked(mainMod .. " + SHIFT + T", BROWSER .. " https://reddit.com", nil, browser_lock, browser_check)
+bind_locked(mainMod .. " + SHIFT + J", BROWSER .. " https://mail.google.com/mail/u/1/#inbox", nil, browser_lock, browser_check)
 bind_locked(mainMod .. " + SHIFT + H", "figma-linux")
 bind_locked(mainMod .. " + SHIFT + I", BROWSER .. " --incognito")
 
--- Core Desktop Apps (Terminal has 30-second grace period; others standalone)
-bind_locked(mainMod .. " + SHIFT + R", launchPrefix .. TERMINAL, nil, "terminal", 30)
+-- Core Desktop Apps (Terminal has 30-second Linux find grace period; others standalone)
+bind_locked(mainMod .. " + SHIFT + R", launchPrefix .. TERMINAL, nil, term_lock, term_check)
 bind_locked(mainMod .. " + SHIFT + F", launchPrefix .. " " .. FILE_MANAGER)
 bind_locked(mainMod .. " + SHIFT + E", launchPrefix .. " " .. EDITOR)
 hl.bind(mainMod .. " + ALT + C",       hl.dsp.exec_cmd(launchPrefix .. CALCULATOR))
