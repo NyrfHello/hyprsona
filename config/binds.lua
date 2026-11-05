@@ -363,6 +363,7 @@ hl.bind(mainMod .. " + SHIFT + B",     hl.dsp.exec_cmd("kitty -e btop"))
 bind_locked(mainMod .. " + SHIFT + O", "kitty -e agy")
 hl.bind(mainMod .. " + SHIFT + N",     hl.dsp.exec_cmd("kitty -e ncdu"))
 bind_locked(mainMod .. " + SHIFT + U", "unityhub")
+bind_locked(mainMod .. " + SHIFT + H", "figma-linux")
 
 -- Local XAMPP Web Server Start / Stop
 bind_locked(mainMod .. " + SHIFT + X", "sh -c '(printf \"#!/bin/sh\\n/opt/lampp/lampp start && chown -R " .. (os.getenv("USER") or "nyrfhello") .. ":" .. (os.getenv("USER") or "nyrfhello") .. " /opt/lampp/htdocs\\n\" > /tmp/locked && chmod +x /tmp/locked && timeout 7.5s pkexec /tmp/locked && rm -f /tmp/locked) >/dev/null 2>&1 && (noctalia msg notification-show \"XAMPP\" \"XAMPP Started\" 2>/dev/null || notify-send \"XAMPP\" \"XAMPP Started\")'", nil, nil, nil, true)
@@ -376,7 +377,6 @@ bind_locked(mainMod .. " + SHIFT + A", BROWSER .. " https://gemini.google.com/u/
 bind_locked(mainMod .. " + SHIFT + P", BROWSER .. " https://pinterest.com", nil, browser_lock, browser_check)
 bind_locked(mainMod .. " + SHIFT + T", BROWSER .. " https://reddit.com", nil, browser_lock, browser_check)
 bind_locked(mainMod .. " + SHIFT + J", BROWSER .. " https://mail.google.com/mail/u/1/#inbox", nil, browser_lock, browser_check)
-bind_locked(mainMod .. " + SHIFT + H", "figma-linux")
 bind_locked(mainMod .. " + SHIFT + I", BROWSER .. " --incognito")
 
 -- Core Desktop Apps (Terminal has 30-second Linux find grace period; others standalone)
