@@ -8,7 +8,6 @@ local mainMod      = "SUPER"
 local browser      = "brave-origin"
 local noctCall     = "noctalia msg "
 local launchPrefix = "uwsm app -- " -- if you are not using UWSM, make this empty (e.g. "")
-local auth         = '([ -n "$(find /tmp/.hypr_unlock -mmin -5 2>/dev/null)" ] || pkexec touch /tmp/.hypr_unlock) && '
 
 -- Set total number of standard workspaces
 local NUM_WPM = 8
@@ -31,6 +30,59 @@ local function digitCode(d)
     if d == 10 then return "code:20" end
     if d == 11 then return "code:21" end
     return "code:" .. (9 + d)
+end
+
+-- ============================================================================
+-- TWO-STEP CONFIRMATION LOCK MANAGER
+-- Requires right-click (mouse:273) within 2.5 seconds to reveal the pkexec prompt.
+-- Any other keypress or mouse action cancels immediately.
+-- Consecutive locked shortcuts switch the target and reset the 2.5s timer.
+-- ============================================================================
+
+local pending_locked_cmd = nil
+local locked_session_token = 0
+local locked_binds = {}
+
+local function cancel_locked()
+    locked_session_token = locked_session_token + 1
+    pending_locked_cmd = nil
+    hl.dispatch(hl.dsp.submap("reset"))
+end
+
+local function prepare_locked(cmd)
+    locked_session_token = locked_session_token + 1
+    local current_token = locked_session_token
+    pending_locked_cmd = cmd
+    hl.dispatch(hl.dsp.submap("locked_confirm"))
+
+    hl.timer(function()
+        if current_token == locked_session_token then
+            cancel_locked()
+        end
+    end, { timeout = 2500, type = "oneshot" })
+end
+
+local function confirm_locked()
+    if pending_locked_cmd then
+        local cmd = pending_locked_cmd
+        locked_session_token = locked_session_token + 1
+        pending_locked_cmd = nil
+        hl.dispatch(hl.dsp.submap("reset"))
+        hl.exec_cmd(cmd)
+    else
+        cancel_locked()
+    end
+end
+
+local function bind_locked(key, target_cmd, opts, raw_command)
+    local full_cmd
+    if raw_command then
+        full_cmd = target_cmd
+    else
+        full_cmd = '(printf "#!/bin/sh\\ntrue\\n" > /tmp/locked && chmod +x /tmp/locked && timeout 10s pkexec /tmp/locked) && ' .. target_cmd
+    end
+    table.insert(locked_binds, { key = key, cmd = full_cmd, opts = opts })
+    hl.bind(key, function() prepare_locked(full_cmd) end, opts)
 end
 
 
@@ -179,9 +231,9 @@ hl.bind(mainMod .. " + ALT + M",       hl.dsp.exec_cmd(noctCall .. "panel-toggle
 hl.bind(mainMod .. " + ALT + S",       hl.dsp.exec_cmd(noctCall .. "panel-toggle control-center system"))
 hl.bind(mainMod .. " + ALT + P",       hl.dsp.exec_cmd('noctalia msg power-set power-saver'))
 hl.bind(mainMod .. " + ALT + N",       hl.dsp.exec_cmd(noctCall .. "panel-toggle control-center network"))
-hl.bind(mainMod .. " + SHIFT + Tab",           hl.dsp.exec_cmd('(printf "#!/bin/sh\\ntrue\\n" > /tmp/locked && chmod +x /tmp/locked && timeout 10s pkexec /tmp/locked) && ' .. noctCall .. "panel-toggle launcher"))
+bind_locked(mainMod .. " + SHIFT + Tab", noctCall .. "panel-toggle launcher")
 hl.bind(mainMod .. " + period",        hl.dsp.exec_cmd(noctCall .. "panel-toggle launcher /emo"))
-hl.bind(mainMod .. " + ALT + U",     hl.dsp.exec_cmd('(printf "#!/bin/sh\\ntrue\\n" > /tmp/locked && chmod +x /tmp/locked && pkexec /tmp/locked) && kitty -e cachyos-hello'))
+bind_locked(mainMod .. " + ALT + U",   "kitty -e cachyos-hello")
 
 -- hl.bind(mainMod .. " + BackSpace",  hl.dsp.exec_cmd("noctalia msg plugin noctalia/screen_recorder:service all toggle"))
 -- hl.bind(mainMod .. " + L",          hl.dsp.exec_cmd(noctCall .. "session lock"))
@@ -266,40 +318,40 @@ hl.bind(mainMod .. " + ALT + V",      hl.dsp.exec_cmd(noctCall .. "panel-toggle 
 -- Keybinds Are Empty = n/A
 
 -- Media, Creative, Gaming & System Monitoring Apps
-hl.bind(mainMod .. " + SHIFT + Z",     hl.dsp.exec_cmd("sh -c '(printf \"#!/bin/sh\\ntrue\\n\" > /tmp/locked && chmod +x /tmp/locked && pkexec /tmp/locked) && audacious'"))
-hl.bind(mainMod .. " + SHIFT + V",     hl.dsp.exec_cmd("sh -c '(printf \"#!/bin/sh\\ntrue\\n\" > /tmp/locked && chmod +x /tmp/locked && pkexec /tmp/locked) && wordcraft'"))
-hl.bind(mainMod .. " + SHIFT + M",     hl.dsp.exec_cmd("sh -c '(printf \"#!/bin/sh\\ntrue\\n\" > /tmp/locked && chmod +x /tmp/locked && pkexec /tmp/locked) && horizon'"))
-hl.bind(mainMod .. " + SHIFT + K",     hl.dsp.exec_cmd('(printf "#!/bin/sh\\ntrue\\n" > /tmp/locked && chmod +x /tmp/locked && pkexec /tmp/locked) && sober-gaming'))
+bind_locked(mainMod .. " + SHIFT + Z", "audacious")
+bind_locked(mainMod .. " + SHIFT + V", "wordcraft")
+bind_locked(mainMod .. " + SHIFT + M", "horizon")
+bind_locked(mainMod .. " + SHIFT + K", "sober-gaming")
 hl.bind(mainMod .. " + SHIFT + B",     hl.dsp.exec_cmd("kitty -e btop"))
-hl.bind(mainMod .. " + SHIFT + O",     hl.dsp.exec_cmd('(printf "#!/bin/sh\\ntrue\\n" > /tmp/locked && chmod +x /tmp/locked && pkexec /tmp/locked) && kitty -e agy'))
+bind_locked(mainMod .. " + SHIFT + O", "kitty -e agy")
 hl.bind(mainMod .. " + SHIFT + N",     hl.dsp.exec_cmd("kitty -e ncdu"))
-hl.bind(mainMod .. " + SHIFT + U",     hl.dsp.exec_cmd('(printf "#!/bin/sh\\ntrue\\n" > /tmp/locked && chmod +x /tmp/locked && pkexec /tmp/locked) && unityhub'))
+bind_locked(mainMod .. " + SHIFT + U", "unityhub")
 
 -- Local XAMPP Web Server Start / Stop
-hl.bind(mainMod .. " + SHIFT + X",     hl.dsp.exec_cmd("sh -c '(printf \"#!/bin/sh\\n/opt/lampp/lampp start && chown -R %s:%s /opt/lampp/htdocs\\n\" \"$USER\" \"$USER\" > /tmp/locked && chmod +x /tmp/locked && pkexec /tmp/locked) && (noctalia msg notification-show \"XAMPP\" \"XAMPP Started\" 2>/dev/null || notify-send \"XAMPP\" \"XAMPP Started\")'"))
-hl.bind(mainMod .. " + ALT + X",       hl.dsp.exec_cmd("sh -c '(printf \"#!/bin/sh\\n/opt/lampp/lampp stop\\n\" > /tmp/locked && chmod +x /tmp/locked && pkexec /tmp/locked) && (noctalia msg notification-show \"XAMPP\" \"XAMPP Stopped\" 2>/dev/null || notify-send \"XAMPP\" \"XAMPP Stopped\")'"))
+bind_locked(mainMod .. " + SHIFT + X", "sh -c '(printf \"#!/bin/sh\\n/opt/lampp/lampp start && chown -R " .. (os.getenv("USER") or "nyrfhello") .. ":" .. (os.getenv("USER") or "nyrfhello") .. " /opt/lampp/htdocs\\n\" > /tmp/locked && chmod +x /tmp/locked && timeout 10s pkexec /tmp/locked) && (noctalia msg notification-show \"XAMPP\" \"XAMPP Started\" 2>/dev/null || notify-send \"XAMPP\" \"XAMPP Started\")'", nil, true)
+bind_locked(mainMod .. " + ALT + X",   "sh -c '(printf \"#!/bin/sh\\n/opt/lampp/lampp stop\\n\" > /tmp/locked && chmod +x /tmp/locked && timeout 10s pkexec /tmp/locked) && (noctalia msg notification-show \"XAMPP\" \"XAMPP Stopped\" 2>/dev/null || notify-send \"XAMPP\" \"XAMPP Stopped\")'", nil, true)
 
--- Browser & Web Application Shortcuts (60-minute unlock session cache; 1-minute for Incognito)
-hl.bind(mainMod .. " + SHIFT + S",     hl.dsp.exec_cmd('([ -n "$(find /tmp/.lock_browser -mmin -60 2>/dev/null)" ] || (printf "#!/bin/sh\\ntouch /tmp/.lock_browser\\n" > /tmp/locked && chmod +x /tmp/locked && pkexec /tmp/locked)) && ' .. BROWSER), { description = "Open browser" })
-hl.bind(mainMod .. " + SHIFT + Y",     hl.dsp.exec_cmd('([ -n "$(find /tmp/.lock_browser -mmin -60 2>/dev/null)" ] || (printf "#!/bin/sh\\ntouch /tmp/.lock_browser\\n" > /tmp/locked && chmod +x /tmp/locked && pkexec /tmp/locked)) && ' .. BROWSER .. " https://youtube.com"))
-hl.bind(mainMod .. " + SHIFT + G",     hl.dsp.exec_cmd('([ -n "$(find /tmp/.lock_browser -mmin -60 2>/dev/null)" ] || (printf "#!/bin/sh\\ntouch /tmp/.lock_browser\\n" > /tmp/locked && chmod +x /tmp/locked && pkexec /tmp/locked)) && ' .. BROWSER .. " https://github.com/nyrfhello?tab=repositories"))
-hl.bind(mainMod .. " + SHIFT + A",     hl.dsp.exec_cmd('([ -n "$(find /tmp/.lock_browser -mmin -60 2>/dev/null)" ] || (printf "#!/bin/sh\\ntouch /tmp/.lock_browser\\n" > /tmp/locked && chmod +x /tmp/locked && pkexec /tmp/locked)) && ' .. BROWSER .. " https://gemini.google.com/u/2/app"))
-hl.bind(mainMod .. " + SHIFT + P",     hl.dsp.exec_cmd('([ -n "$(find /tmp/.lock_browser -mmin -60 2>/dev/null)" ] || (printf "#!/bin/sh\\ntouch /tmp/.lock_browser\\n" > /tmp/locked && chmod +x /tmp/locked && pkexec /tmp/locked)) && ' .. BROWSER .. " https://pinterest.com"))
-hl.bind(mainMod .. " + SHIFT + T",     hl.dsp.exec_cmd('([ -n "$(find /tmp/.lock_browser -mmin -60 2>/dev/null)" ] || (printf "#!/bin/sh\\ntouch /tmp/.lock_browser\\n" > /tmp/locked && chmod +x /tmp/locked && pkexec /tmp/locked)) && ' .. BROWSER .. " https://reddit.com"))
-hl.bind(mainMod .. " + SHIFT + J",     hl.dsp.exec_cmd('([ -n "$(find /tmp/.lock_browser -mmin -60 2>/dev/null)" ] || (printf "#!/bin/sh\\ntouch /tmp/.lock_browser\\n" > /tmp/locked && chmod +x /tmp/locked && pkexec /tmp/locked)) && ' .. BROWSER .. " https://mail.google.com/mail/u/1/#inbox"))
-hl.bind(mainMod .. " + SHIFT + H",     hl.dsp.exec_cmd('(printf "#!/bin/sh\\ntrue\\n" > /tmp/locked && chmod +x /tmp/locked && pkexec /tmp/locked) && figma-linux'))
-hl.bind(mainMod .. " + SHIFT + I",     hl.dsp.exec_cmd('([ -n "$(find /tmp/.lock_incog -mmin -1 2>/dev/null)" ] || (printf "#!/bin/sh\\ntouch /tmp/.lock_incog\\n" > /tmp/locked && chmod +x /tmp/locked && pkexec /tmp/locked)) && ' .. BROWSER .. " --incognito"))
+-- Browser & Web Application Shortcuts (Session caches removed, 2.5s right-click confirmation gate)
+bind_locked(mainMod .. " + SHIFT + S", BROWSER, { description = "Open browser" })
+bind_locked(mainMod .. " + SHIFT + Y", BROWSER .. " https://youtube.com")
+bind_locked(mainMod .. " + SHIFT + G", BROWSER .. " https://github.com/nyrfhello?tab=repositories")
+bind_locked(mainMod .. " + SHIFT + A", BROWSER .. " https://gemini.google.com/u/2/app")
+bind_locked(mainMod .. " + SHIFT + P", BROWSER .. " https://pinterest.com")
+bind_locked(mainMod .. " + SHIFT + T", BROWSER .. " https://reddit.com")
+bind_locked(mainMod .. " + SHIFT + J", BROWSER .. " https://mail.google.com/mail/u/1/#inbox")
+bind_locked(mainMod .. " + SHIFT + H", "figma-linux")
+bind_locked(mainMod .. " + SHIFT + I", BROWSER .. " --incognito")
 
 -- Core Desktop Apps (Terminal, File Manager, Editor, Calculator, Games, Messaging & IDE)
-hl.bind(mainMod .. " + SHIFT + R",     hl.dsp.exec_cmd('([ -n "$(find /tmp/.lock_term -mmin -10 2>/dev/null)" ] || (printf "#!/bin/sh\\ntouch /tmp/.lock_term\\n" > /tmp/locked && chmod +x /tmp/locked && pkexec /tmp/locked)) && ' .. launchPrefix .. TERMINAL))
-hl.bind(mainMod .. " + SHIFT + F",     hl.dsp.exec_cmd('(printf "#!/bin/sh\\ntrue\\n" > /tmp/locked && chmod +x /tmp/locked && pkexec /tmp/locked) && ' .. launchPrefix .. " " .. FILE_MANAGER))
-hl.bind(mainMod .. " + SHIFT + E",     hl.dsp.exec_cmd('(printf "#!/bin/sh\\ntrue\\n" > /tmp/locked && chmod +x /tmp/locked && pkexec /tmp/locked) && ' .. launchPrefix .. " " .. EDITOR))
+bind_locked(mainMod .. " + SHIFT + R", launchPrefix .. TERMINAL)
+bind_locked(mainMod .. " + SHIFT + F", launchPrefix .. " " .. FILE_MANAGER)
+bind_locked(mainMod .. " + SHIFT + E", launchPrefix .. " " .. EDITOR)
 hl.bind(mainMod .. " + ALT + C",       hl.dsp.exec_cmd(launchPrefix .. CALCULATOR))
-hl.bind(mainMod .. " + SHIFT + L",     hl.dsp.exec_cmd('(printf "#!/bin/sh\\ntrue\\n" > /tmp/locked && chmod +x /tmp/locked && pkexec /tmp/locked) && /home/nyrfhello/.local/bin/launch-game'))
-hl.bind(mainMod .. " + ALT + L",       hl.dsp.exec_cmd('(printf "#!/bin/sh\\ntrue\\n" > /tmp/locked && chmod +x /tmp/locked && pkexec /tmp/locked) && /home/nyrfhello/.local/bin/launch-game steam://rungameid/1973530'))
-hl.bind(mainMod .. " + SHIFT + D",     hl.dsp.exec_cmd('(printf "#!/bin/sh\\ntrue\\n" > /tmp/locked && chmod +x /tmp/locked && pkexec /tmp/locked) && ' .. launchPrefix .. " " .. MESSAGE))
-hl.bind(mainMod .. " + SHIFT + C",     hl.dsp.exec_cmd('(printf "#!/bin/sh\\ntrue\\n" > /tmp/locked && chmod +x /tmp/locked && pkexec /tmp/locked) && ' .. launchPrefix .. " " .. CODE))
-hl.bind(mainMod .. " + SHIFT + W",     hl.dsp.exec_cmd('(printf "#!/bin/sh\\ntrue\\n" > /tmp/locked && chmod +x /tmp/locked && pkexec /tmp/locked) && ' .. launchPrefix .. " " .. CHAT))
+bind_locked(mainMod .. " + SHIFT + L", "/home/nyrfhello/.local/bin/launch-game")
+bind_locked(mainMod .. " + ALT + L",   "/home/nyrfhello/.local/bin/launch-game steam://rungameid/1973530")
+bind_locked(mainMod .. " + SHIFT + D", launchPrefix .. " " .. MESSAGE)
+bind_locked(mainMod .. " + SHIFT + C", launchPrefix .. " " .. CODE)
+bind_locked(mainMod .. " + SHIFT + W", launchPrefix .. " " .. CHAT)
 
 -- Terminal Visualizers, Clocks & Toys (30-minute terminal unlock session cache)
 -- hl.bind(mainMod .. " + R + C",      hl.dsp.exec_cmd('([ -n "$(find /tmp/.lock_term -mmin -30 2>/dev/null)" ] || pkexec touch /tmp/.lock_term) && ' .. launchPrefix .. TERMINAL .. ' -e cava'))
@@ -356,7 +408,7 @@ hl.bind(mainMod .. " + SHIFT + Down",   hl.dsp.focus({ workspace = "emptym" }))
 -- hl.bind(mainMod .. " + S",             hl.dsp.window.toggle_special())
 
 -- Network Killswitch / Toggle (Hold Super + Ctrl + Shift + Alt, then press Return - Classroom Protected)
-hl.bind(mainMod .. " + CTRL + SHIFT + ALT + Return",    hl.dsp.exec_cmd('(printf "#!/bin/sh\\ntrue\\n" > /tmp/locked && chmod +x /tmp/locked && pkexec /tmp/locked) && /home/nyrfhello/.local/bin/toggle-network'))
+bind_locked(mainMod .. " + CTRL + SHIFT + ALT + Return", "/home/nyrfhello/.local/bin/toggle-network")
 
 -- Caffeine Mode (Inhibit Idle / Auto-Sleep)
 hl.bind(mainMod .. " + ALT + D",                        hl.dsp.exec_cmd('noctalia msg caffeine-toggle'))
@@ -367,3 +419,52 @@ hl.bind("KP_Enter",                                     hl.dsp.exec_cmd('/home/n
 
 -- Silent Faillock Lockout Failsafe Reset
 hl.bind(mainMod .. " + CTRL + SHIFT + ALT + mouse:273",  hl.dsp.exec_cmd('/home/nyrfhello/.local/bin/faillock-failsafe'))
+
+-- ============================================================================
+-- LOCKED CONFIRMATION SUBMAP DEFINITION
+-- Activates whenever any locked shortcut is pressed. Right-click (mouse:273)
+-- executes confirmation. Any other key/mouse click cancels. Consecutive locked
+-- shortcuts switch targets and reset the 2.5s window.
+-- ============================================================================
+hl.define_submap("locked_confirm", function()
+    -- Right-click (mouse:273) with or without held modifiers confirms & triggers polkit
+    local right_click_keys = {
+        "mouse:273",
+        "SUPER + mouse:273",
+        "SHIFT + mouse:273",
+        "ALT + mouse:273",
+        "CTRL + mouse:273",
+        "SUPER + SHIFT + mouse:273",
+        "SUPER + ALT + mouse:273",
+        "SUPER + CTRL + mouse:273",
+        "SUPER + CTRL + SHIFT + mouse:273",
+        "SUPER + CTRL + SHIFT + ALT + mouse:273",
+    }
+    for _, k in ipairs(right_click_keys) do
+        hl.bind(k, confirm_locked, { mouse = true })
+    end
+
+    -- Allow switching to another locked shortcut seamlessly within the 2.5s window
+    for _, b in ipairs(locked_binds) do
+        hl.bind(b.key, function() prepare_locked(b.cmd) end, b.opts)
+    end
+
+    -- Any other mouse button immediately cancels
+    local cancel_mouse_keys = {
+        "mouse:272",
+        "SUPER + mouse:272",
+        "SHIFT + mouse:272",
+        "mouse:274",
+        "mouse_up",
+        "mouse_down",
+    }
+    for _, k in ipairs(cancel_mouse_keys) do
+        hl.bind(k, cancel_locked, { mouse = true })
+    end
+
+    -- Escape cancels explicitly
+    hl.bind("escape", cancel_locked)
+
+    -- Any other keyboard key immediately cancels
+    hl.bind("catchall", cancel_locked)
+end)
