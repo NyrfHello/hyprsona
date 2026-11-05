@@ -123,6 +123,14 @@ local function bind_locked(key, target_cmd, opts, lock_file, check_cmd, raw_comm
     hl.bind(key, on_trigger, opts)
 end
 
+local function bind_confirm(key, target_cmd, opts)
+    local function on_action()
+        prepare_locked(target_cmd)
+    end
+    table.insert(locked_binds, { key = key, on_submap = on_action, opts = opts })
+    hl.bind(key, on_action, opts)
+end
+
 
 -- ============================================================================
 -- WINDOW MANAGEMENT
@@ -360,9 +368,9 @@ bind_locked(mainMod .. " + SHIFT + Z", "audacious")
 bind_locked(mainMod .. " + SHIFT + V", "wordcraft")
 bind_locked(mainMod .. " + SHIFT + M", "horizon")
 bind_locked(mainMod .. " + SHIFT + K", "sober-gaming")
-hl.bind(mainMod .. " + SHIFT + B",     hl.dsp.exec_cmd("kitty -e btop"))
-bind_locked(mainMod .. " + SHIFT + O", "kitty -e agy")
-hl.bind(mainMod .. " + SHIFT + N",     hl.dsp.exec_cmd("kitty -e ncdu"))
+bind_confirm(mainMod .. " + SHIFT + B", "kitty -e btop")
+bind_locked(mainMod .. " + SHIFT + O",  "kitty -e agy")
+bind_confirm(mainMod .. " + SHIFT + N", "kitty -e ncdu")
 bind_locked(mainMod .. " + SHIFT + U", "unityhub")
 bind_locked(mainMod .. " + SHIFT + H", "figma-linux")
 
