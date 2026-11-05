@@ -75,14 +75,18 @@ local function confirm_locked()
 end
 
 local browser_lock  = "/tmp/.lock_browser"
-local browser_check = 'test -n "$(find /tmp/.lock_browser -mmin -30 2>/dev/null)"'
+local browser_check = "find /tmp/.lock_browser -mmin -30 2>/dev/null"
 
 local term_lock     = "/tmp/.lock_term"
-local term_check    = "test -n \"$(find /tmp/.lock_term -newermt '-30 seconds' 2>/dev/null)\""
+local term_check    = "find /tmp/.lock_term -newermt '-30 seconds' 2>/dev/null"
 
 local function is_cached(check_cmd)
     if not check_cmd then return false end
-    return os.execute(check_cmd) == true
+    local handle = io.popen(check_cmd)
+    if not handle then return false end
+    local out = handle:read("*a")
+    handle:close()
+    return out ~= nil and out ~= ""
 end
 
 local function bind_locked(key, target_cmd, opts, lock_file, check_cmd, raw_command)
