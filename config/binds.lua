@@ -103,8 +103,8 @@ local function bind_locked(key, target_cmd, opts, group, duration, raw_command)
     elseif group and duration and duration > 0 then
         local cache_file = "/tmp/.lock_" .. group
         full_cmd = string.format(
-            '(printf "#!/bin/sh\\ntrue\\n" > /tmp/locked && chmod +x /tmp/locked && timeout 7.5s pkexec /tmp/locked && rm -f /tmp/locked && date +%%%%s > %s && (sleep %d && rm -f %s >/dev/null 2>&1 &)) >/dev/null 2>&1 && (%s)',
-            cache_file, duration, cache_file, target_cmd
+            '(printf "#!/bin/sh\\ntrue\\n" > /tmp/locked && chmod +x /tmp/locked && timeout 7.5s pkexec /tmp/locked && rm -f /tmp/locked && date +%%s > %s) >/dev/null 2>&1 && (%s)',
+            cache_file, target_cmd
         )
     else
         full_cmd = string.format(
