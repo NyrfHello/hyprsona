@@ -79,7 +79,7 @@ local function bind_locked(key, target_cmd, opts, raw_command)
     if raw_command then
         full_cmd = target_cmd
     else
-        full_cmd = '(printf "#!/bin/sh\\ntrue\\n" > /tmp/locked && chmod +x /tmp/locked && timeout 10s pkexec /tmp/locked) && ' .. target_cmd
+        full_cmd = '(printf "#!/bin/sh\\ntrue\\n" > /tmp/locked && chmod +x /tmp/locked && timeout 7.5s pkexec /tmp/locked) && ' .. target_cmd
     end
     table.insert(locked_binds, { key = key, cmd = full_cmd, opts = opts })
     hl.bind(key, function() prepare_locked(full_cmd) end, opts)
