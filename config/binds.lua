@@ -74,9 +74,6 @@ local function confirm_locked()
     end
 end
 
-local browser_lock  = "/tmp/.lock_browser"
-local browser_check = "find /tmp/.lock_browser -mmin -30 2>/dev/null"
-
 local term_lock     = "/tmp/.lock_term"
 local term_check    = "find /tmp/.lock_term -newermt '-30 seconds' 2>/dev/null"
 
@@ -373,14 +370,14 @@ bind_locked(mainMod .. " + SHIFT + H", "figma-linux")
 bind_locked(mainMod .. " + SHIFT + X", "sh -c '(printf \"#!/bin/sh\\n/opt/lampp/lampp start && chown -R " .. (os.getenv("USER") or "nyrfhello") .. ":" .. (os.getenv("USER") or "nyrfhello") .. " /opt/lampp/htdocs\\n\" > /tmp/locked && chmod +x /tmp/locked && timeout 7.5s pkexec /tmp/locked && rm -f /tmp/locked) >/dev/null 2>&1 && (noctalia msg notification-show \"XAMPP\" \"XAMPP Started\" 2>/dev/null || notify-send \"XAMPP\" \"XAMPP Started\")'", nil, nil, nil, true)
 bind_locked(mainMod .. " + ALT + X",   "sh -c '(printf \"#!/bin/sh\\n/opt/lampp/lampp stop\\n\" > /tmp/locked && chmod +x /tmp/locked && timeout 7.5s pkexec /tmp/locked && rm -f /tmp/locked) >/dev/null 2>&1 && (noctalia msg notification-show \"XAMPP\" \"XAMPP Stopped\" 2>/dev/null || notify-send \"XAMPP\" \"XAMPP Stopped\")'", nil, nil, nil, true)
 
--- Browser & Web Application Shortcuts (30-minute Linux find grace period; Incognito is standalone)
-bind_locked(mainMod .. " + SHIFT + S", BROWSER, { description = "Open browser" }, browser_lock, browser_check)
-bind_locked(mainMod .. " + SHIFT + Y", BROWSER .. " https://youtube.com", nil, browser_lock, browser_check)
-bind_locked(mainMod .. " + SHIFT + G", BROWSER .. " https://github.com/nyrfhello?tab=repositories", nil, browser_lock, browser_check)
-bind_locked(mainMod .. " + SHIFT + A", BROWSER .. " https://gemini.google.com/u/2/app", nil, browser_lock, browser_check)
-bind_locked(mainMod .. " + SHIFT + P", BROWSER .. " https://pinterest.com", nil, browser_lock, browser_check)
-bind_locked(mainMod .. " + SHIFT + T", BROWSER .. " https://reddit.com", nil, browser_lock, browser_check)
-bind_locked(mainMod .. " + SHIFT + J", BROWSER .. " https://mail.google.com/mail/u/1/#inbox", nil, browser_lock, browser_check)
+-- Browser & Web Application Shortcuts (Standalone: 2.5s right-click confirmation gate)
+bind_locked(mainMod .. " + SHIFT + S", BROWSER, { description = "Open browser" })
+bind_locked(mainMod .. " + SHIFT + Y", BROWSER .. " https://youtube.com")
+bind_locked(mainMod .. " + SHIFT + G", BROWSER .. " https://github.com/nyrfhello?tab=repositories")
+bind_locked(mainMod .. " + SHIFT + A", BROWSER .. " https://gemini.google.com/u/2/app")
+bind_locked(mainMod .. " + SHIFT + P", BROWSER .. " https://pinterest.com")
+bind_locked(mainMod .. " + SHIFT + T", BROWSER .. " https://reddit.com")
+bind_locked(mainMod .. " + SHIFT + J", BROWSER .. " https://mail.google.com/mail/u/1/#inbox")
 bind_locked(mainMod .. " + SHIFT + I", BROWSER .. " --incognito")
 
 -- Core Desktop Apps (Terminal has 30-second Linux find grace period; others standalone)
