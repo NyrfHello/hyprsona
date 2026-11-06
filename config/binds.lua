@@ -369,13 +369,16 @@ bind_confirm(mainMod .. " + ALT + V ",  noctCall .. "panel-toggle clipboard")
 -- Media, Creative, Gaming & System Monitoring Apps
 bind_locked(mainMod .. " + SHIFT + Z", "audacious")
 bind_locked(mainMod .. " + SHIFT + V", "wordcraft")
-bind_locked(mainMod .. " + SHIFT + M", "horizon")
 bind_locked(mainMod .. " + SHIFT + K", "sober-gaming")
 bind_confirm(mainMod .. " + SHIFT + B", "kitty -e btop")
 bind_locked(mainMod .. " + SHIFT + O",  "kitty -e agy")
 bind_confirm(mainMod .. " + SHIFT + N", "kitty -e ncdu")
 bind_locked(mainMod .. " + SHIFT + U", "unityhub")
 bind_locked(mainMod .. " + SHIFT + H", "figma-linux")
+bind_locked(mainMod .. " + SHIFT + M", "horizon")
+
+-- Horizon multiplayer start
+bind_locked(mainMod .. " + ALT + M",   "sh -c 'if systemctl is-active --quiet tailscaled; then ACT=stop; MSG=\"Tailscale Stopped\"; else ACT=start; MSG=\"Tailscale Started\"; fi; (printf \"#!/bin/sh\\nsystemctl $ACT tailscaled\\n\" > /tmp/locked && chmod +x /tmp/locked && timeout 7.5s pkexec /tmp/locked && rm -f /tmp/locked) >/dev/null 2>&1 && (noctalia msg notification-show \"Tailscale\" \"$MSG\" 2>/dev/null || notify-send \"Tailscale\" \"$MSG\")'", nil, nil, nil, true)
 
 -- Local XAMPP Web Server Start / Stop
 bind_locked(mainMod .. " + SHIFT + X", "sh -c '(printf \"#!/bin/sh\\n/opt/lampp/lampp start && chown -R " .. (os.getenv("USER") or "nyrfhello") .. ":" .. (os.getenv("USER") or "nyrfhello") .. " /opt/lampp/htdocs\\n\" > /tmp/locked && chmod +x /tmp/locked && timeout 7.5s pkexec /tmp/locked && rm -f /tmp/locked) >/dev/null 2>&1 && (noctalia msg notification-show \"XAMPP\" \"XAMPP Started\" 2>/dev/null || notify-send \"XAMPP\" \"XAMPP Started\")'", nil, nil, nil, true)
