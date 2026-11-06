@@ -270,7 +270,7 @@ hl.bind(mainMod .. " + code:86",   function() zoomfunction(0.3)  end, { repeatin
 -- Noctalia Shell Panels & Quick Launchers
 -- hl.bind(mainMod .. " + Return",        hl.dsp.exec_cmd(launchPrefix .. TERMINAL .. " -e btop"))
 bind_confirm(mainMod .. " + ALT + Z", noctCall .. "settings-toggle")
-bind_confirm(mainMod .. " + ALT + H", "panel-toggle control-center")
+bind_confirm(mainMod .. " + ALT + H", noctCall .. "panel-toggle control-center")
 bind_confirm(mainMod .. " + ALT + B", "panel-toggle control-center bluetooth")
 bind_confirm(mainMod .. " + ALT + A", "panel-toggle control-center audio")
 bind_confirm(mainMod .. " + ALT + M", "panel-toggle control-center weather")
