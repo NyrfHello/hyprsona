@@ -377,12 +377,6 @@ bind_locked(mainMod .. " + SHIFT + U", "unityhub")
 bind_locked(mainMod .. " + SHIFT + H", "figma-linux")
 bind_locked(mainMod .. " + SHIFT + M", "horizon")
 
--- Horizon multiplayer start
-bind_locked(mainMod .. " + ALT + M",   "sh -c 'if systemctl is-active --quiet tailscaled; then ACT=stop; MSG=\"Tailscale Stopped\"; else ACT=start; MSG=\"Tailscale Started\"; fi; (printf \"#!/bin/sh\\nsystemctl $ACT tailscaled\\n\" > /tmp/locked && chmod +x /tmp/locked && timeout 7.5s pkexec /tmp/locked && rm -f /tmp/locked) >/dev/null 2>&1 && (noctalia msg notification-show \"Tailscale\" \"$MSG\" 2>/dev/null || notify-send \"Tailscale\" \"$MSG\")'", nil, nil, nil, true)
-
--- Local XAMPP Web Server Toggle
-bind_locked(mainMod .. " + SHIFT + X", "sh -c 'if pgrep -f \"/opt/lampp/.*([h]ttpd|[m]ysqld)\" >/dev/null; then CMD=\"/opt/lampp/lampp stop\"; MSG=\"XAMPP Stopped\"; else CMD=\"/opt/lampp/lampp start && chown -R " .. (os.getenv("USER") or "nyrfhello") .. ":" .. (os.getenv("USER") or "nyrfhello") .. " /opt/lampp/htdocs\"; MSG=\"XAMPP Started\"; fi; (printf \"#!/bin/sh\\n%s\\n\" \"$CMD\" > /tmp/locked && chmod +x /tmp/locked && timeout 7.5s pkexec /tmp/locked && rm -f /tmp/locked) >/dev/null 2>&1 && (noctalia msg notification-show \"XAMPP\" \"$MSG\" 2>/dev/null || notify-send \"XAMPP\" \"$MSG\")'", nil, nil, nil, true)
-
 -- Browser & Web Application Shortcuts (Standalone: 2.5s right-click confirmation gate)
 bind_locked(mainMod .. " + SHIFT + S", BROWSER, { description = "Open browser" })
 bind_locked(mainMod .. " + SHIFT + Y", BROWSER .. " https://youtube.com")
@@ -413,6 +407,11 @@ bind_locked(mainMod .. " + SHIFT + W", launchPrefix .. " " .. CHAT)
 -- hl.bind(mainMod .. " + R + U",      hl.dsp.exec_cmd('([ -n "$(find /tmp/.lock_term -mmin -30 2>/dev/null)" ] || pkexec touch /tmp/.lock_term) && ' .. launchPrefix .. TERMINAL .. ' -e unimatrix'))
 -- hl.bind(mainMod .. " + R + M",      hl.dsp.exec_cmd('([ -n "$(find /tmp/.lock_term -mmin -30 2>/dev/null)" ] || pkexec touch /tmp/.lock_term) && ' .. launchPrefix .. TERMINAL .. ' -e mousiki'))
 
+-- Horizon multiplayer start
+bind_locked(mainMod .. " + ALT + M",   "sh -c 'if systemctl is-active --quiet tailscaled; then ACT=stop; MSG=\"Tailscale Stopped\"; else ACT=start; MSG=\"Tailscale Started\"; fi; (printf \"#!/bin/sh\\nsystemctl $ACT tailscaled\\n\" > /tmp/locked && chmod +x /tmp/locked && timeout 7.5s pkexec /tmp/locked && rm -f /tmp/locked) >/dev/null 2>&1 && (noctalia msg notification-show \"Tailscale\" \"$MSG\" 2>/dev/null || notify-send \"Tailscale\" \"$MSG\")'", nil, nil, nil, true)
+
+-- Local XAMPP Web Server Toggle
+bind_locked(mainMod .. " + SHIFT + X", "sh -c 'if pgrep -f \"/opt/lampp/.*([h]ttpd|[m]ysqld)\" >/dev/null; then CMD=\"/opt/lampp/lampp stop\"; MSG=\"XAMPP Stopped\"; else CMD=\"/opt/lampp/lampp start && chown -R " .. (os.getenv("USER") or "nyrfhello") .. ":" .. (os.getenv("USER") or "nyrfhello") .. " /opt/lampp/htdocs\"; MSG=\"XAMPP Started\"; fi; (printf \"#!/bin/sh\\n%s\\n\" \"$CMD\" > /tmp/locked && chmod +x /tmp/locked && timeout 7.5s pkexec /tmp/locked && rm -f /tmp/locked) >/dev/null 2>&1 && (noctalia msg notification-show \"XAMPP\" \"$MSG\" 2>/dev/null || notify-send \"XAMPP\" \"$MSG\")'", nil, nil, nil, true)
 
 -- ============================================================================
 -- WORKSPACE NAVIGATION, MULTI-MONITOR FOCUS & SYSTEM MAINTENANCE
