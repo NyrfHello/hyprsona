@@ -360,7 +360,7 @@ hl.bind(mainMod .. " + Print",         hl.dsp.exec_cmd(noctCall .. "screenshot-f
 -- hl.bind(mainMod .. " + ALT + W",       hl.dsp.exec_cmd(noctCall .. "panel-toggle nomadcxx/gslapper:picker"))
 
 -- Clipboard History Manager
-hl.bind(mainMod .. " + C + H + V ",      hl.dsp.exec_cmd(noctCall .. "panel-toggle clipboard"))
+bind_confirm(mainMod .. " + ALT + V ",  noctCall .. "panel-toggle clipboard")
 
 -- Dedicated Software & Website Launch Binds
 -- Q is for system
