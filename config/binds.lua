@@ -269,12 +269,12 @@ hl.bind(mainMod .. " + code:86",   function() zoomfunction(0.3)  end, { repeatin
 
 -- Noctalia Shell Panels & Quick Launchers
 -- hl.bind(mainMod .. " + Return",        hl.dsp.exec_cmd(launchPrefix .. TERMINAL .. " -e btop"))
-bind_confirm(mainMod .. " + ALT + Z",       hl.dsp.exec_cmd(noctCall .. "settings-toggle"))
-bind_confirm(mainMod .. " + ALT + H",       hl.dsp.exec_cmd(noctCall .. "panel-toggle control-center"))
-bind_confirm(mainMod .. " + ALT + B",       hl.dsp.exec_cmd(noctCall .. "panel-toggle control-center bluetooth"))
-bind_confirm(mainMod .. " + ALT + A",       hl.dsp.exec_cmd(noctCall .. "panel-toggle control-center audio"))
-bind_confirm(mainMod .. " + ALT + M",       hl.dsp.exec_cmd(noctCall .. "panel-toggle control-center weather"))
-bind_confirm(mainMod .. " + ALT + S",       hl.dsp.exec_cmd(noctCall .. "panel-toggle control-center system"))
+bind_confirm(mainMod .. " + ALT + Z", "settings-toggle")
+bind_confirm(mainMod .. " + ALT + H", "panel-toggle control-center")
+bind_confirm(mainMod .. " + ALT + B", "panel-toggle control-center bluetooth")
+bind_confirm(mainMod .. " + ALT + A", "panel-toggle control-center audio")
+bind_confirm(mainMod .. " + ALT + M", "panel-toggle control-center weather")
+bind_confirm(mainMod .. " + ALT + S", "panel-toggle control-center system")
 hl.bind(mainMod .. " + ALT + P",       hl.dsp.exec_cmd('noctalia msg power-set power-saver'))
 bind_confirm(mainMod .. " + ALT + N",       hl.dsp.exec_cmd(noctCall .. "panel-toggle control-center network"))
 bind_locked(mainMod .. " + SHIFT + Tab", noctCall .. "panel-toggle launcher")
