@@ -302,13 +302,16 @@ hl.bind(mainMod .. " + E + Escape",    hl.dsp.exec_cmd("hyprctl dispatch exit"))
 hl.bind(mainMod .. " + Escape + E",    hl.dsp.exec_cmd("hyprctl dispatch exit"))
 
 -- Screenlock Noctalia (mainMod held first, both orders of L and Escape)
-hl.bind(mainMod .. " + L + Escape",          hl.dsp.exec_cmd(noctCall .. "session lock"))
-hl.bind(mainMod .. " + Escape + L",          hl.dsp.exec_cmd(noctCall .. "session lock"))
+hl.bind(mainMod .. " + L + Escape",    hl.dsp.exec_cmd(noctCall .. "session lock"))
+hl.bind(mainMod .. " + Escape + L",    hl.dsp.exec_cmd(noctCall .. "session lock"))
 
 -- Screen Brightness / Restore Toggle (both orders of S and Escape)
 hl.bind(mainMod .. " + S + Escape",    hl.dsp.exec_cmd("sh -c 'if [ $(brightnessctl g) -gt 0 ]; then brightnessctl -s set 0; else brightnessctl -r; fi'"))
 hl.bind(mainMod .. " + Escape + S",    hl.dsp.exec_cmd("sh -c 'if [ $(brightnessctl g) -gt 0 ]; then brightnessctl -s set 0; else brightnessctl -r; fi'"))
 
+-- Caffeine Mode (Inhibit Idle / Auto-Sleep)
+hl.bind(mainMod .. " + Escape + D",    hl.dsp.exec_cmd('noctalia msg caffeine-toggle'))
+hl.bind(mainMod .. " + D + Escape",    hl.dsp.exec_cmd('noctalia msg caffeine-toggle'))
 
 -- ============================================================================
 -- HARDWARE FUNCTION KEYS (AUDIO, WEBCAM, MEDIA & BRIGHTNESS)
@@ -349,15 +352,15 @@ hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd(noctCall .. "brightness-down 1"
 -- ============================================================================
 
 -- Screen Capture & Color Picker
-hl.bind(mainMod .. " + ALT + O ",      hl.dsp.exec_cmd("hyprpicker -a -n"))
+bind_confirm(mainMod .. " + ALT + O ", "hyprpicker -a -n")
 hl.bind("Print",                       hl.dsp.exec_cmd(noctCall .. "screenshot-region"))
 hl.bind(mainMod .. " + Print",         hl.dsp.exec_cmd(noctCall .. "screenshot-fullscreen"))
 
 -- Theming & Wallpaper Picker
-hl.bind(mainMod .. " + ALT + W",       hl.dsp.exec_cmd(noctCall .. "panel-toggle nomadcxx/gslapper:picker"))
+-- hl.bind(mainMod .. " + ALT + W",       hl.dsp.exec_cmd(noctCall .. "panel-toggle nomadcxx/gslapper:picker"))
 
 -- Clipboard History Manager
-hl.bind(mainMod .. " + ALT + V",      hl.dsp.exec_cmd(noctCall .. "panel-toggle clipboard"))
+hl.bind(mainMod .. " + C + H + V ",      hl.dsp.exec_cmd(noctCall .. "panel-toggle clipboard"))
 
 -- Dedicated Software & Website Launch Binds
 -- Q is for system
@@ -455,9 +458,6 @@ hl.bind(mainMod .. " + SHIFT + Down",   hl.dsp.focus({ workspace = "emptym" }))
 
 -- Network Killswitch / Toggle (Hold Super + Ctrl + Shift + Alt, then press Return - Classroom Protected)
 bind_locked(mainMod .. " + CTRL + SHIFT + ALT + Return", "/home/nyrfhello/.local/bin/toggle-network")
-
--- Caffeine Mode (Inhibit Idle / Auto-Sleep)
-bind_confirm(mainMod .. " + ALT + D",                        hl.dsp.exec_cmd('noctalia msg caffeine-toggle'))
 
 -- System Memory / RAM Cache Flush (Interactive & Silent Numpad Trigger)
 hl.bind(mainMod .. " + CTRL + SHIFT + ALT + Backspace", hl.dsp.exec_cmd('/home/nyrfhello/.local/bin/clean-ram'))
