@@ -380,9 +380,8 @@ bind_locked(mainMod .. " + SHIFT + M", "horizon")
 -- Horizon multiplayer start
 bind_locked(mainMod .. " + ALT + M",   "sh -c 'if systemctl is-active --quiet tailscaled; then ACT=stop; MSG=\"Tailscale Stopped\"; else ACT=start; MSG=\"Tailscale Started\"; fi; (printf \"#!/bin/sh\\nsystemctl $ACT tailscaled\\n\" > /tmp/locked && chmod +x /tmp/locked && timeout 7.5s pkexec /tmp/locked && rm -f /tmp/locked) >/dev/null 2>&1 && (noctalia msg notification-show \"Tailscale\" \"$MSG\" 2>/dev/null || notify-send \"Tailscale\" \"$MSG\")'", nil, nil, nil, true)
 
--- Local XAMPP Web Server Start / Stop
-bind_locked(mainMod .. " + SHIFT + X", "sh -c '(printf \"#!/bin/sh\\n/opt/lampp/lampp start && chown -R " .. (os.getenv("USER") or "nyrfhello") .. ":" .. (os.getenv("USER") or "nyrfhello") .. " /opt/lampp/htdocs\\n\" > /tmp/locked && chmod +x /tmp/locked && timeout 7.5s pkexec /tmp/locked && rm -f /tmp/locked) >/dev/null 2>&1 && (noctalia msg notification-show \"XAMPP\" \"XAMPP Started\" 2>/dev/null || notify-send \"XAMPP\" \"XAMPP Started\")'", nil, nil, nil, true)
-bind_locked(mainMod .. " + ALT + X",   "sh -c '(printf \"#!/bin/sh\\n/opt/lampp/lampp stop\\n\" > /tmp/locked && chmod +x /tmp/locked && timeout 7.5s pkexec /tmp/locked && rm -f /tmp/locked) >/dev/null 2>&1 && (noctalia msg notification-show \"XAMPP\" \"XAMPP Stopped\" 2>/dev/null || notify-send \"XAMPP\" \"XAMPP Stopped\")'", nil, nil, nil, true)
+-- Local XAMPP Web Server Toggle
+bind_locked(mainMod .. " + SHIFT + X", "sh -c 'if pgrep -f \"/opt/lampp/.*([h]ttpd|[m]ysqld)\" >/dev/null; then CMD=\"/opt/lampp/lampp stop\"; MSG=\"XAMPP Stopped\"; else CMD=\"/opt/lampp/lampp start && chown -R " .. (os.getenv("USER") or "nyrfhello") .. ":" .. (os.getenv("USER") or "nyrfhello") .. " /opt/lampp/htdocs\"; MSG=\"XAMPP Started\"; fi; (printf \"#!/bin/sh\\n%s\\n\" \"$CMD\" > /tmp/locked && chmod +x /tmp/locked && timeout 7.5s pkexec /tmp/locked && rm -f /tmp/locked) >/dev/null 2>&1 && (noctalia msg notification-show \"XAMPP\" \"$MSG\" 2>/dev/null || notify-send \"XAMPP\" \"$MSG\")'", nil, nil, nil, true)
 
 -- Browser & Web Application Shortcuts (Standalone: 2.5s right-click confirmation gate)
 bind_locked(mainMod .. " + SHIFT + S", BROWSER, { description = "Open browser" })
