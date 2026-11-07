@@ -375,7 +375,7 @@ bind_locked(mainMod .. " + SHIFT + O",  "kitty -e agy")
 bind_confirm(mainMod .. " + SHIFT + N", "kitty -e ncdu")
 bind_locked(mainMod .. " + SHIFT + U", "unityhub")
 bind_locked(mainMod .. " + SHIFT + F", "figma-linux")
-bind_locked(mainMod .. " + SHIFT + X", "cpu-x")
+bind_locked(mainMod .. " + SHIFT + H", "horizon-launcher")
 bind_locked(mainMod .. " + SHIFT + M", "horizon")
 
 -- Browser & Web Application Shortcuts (Standalone: 2.5s right-click confirmation gate)
