@@ -367,7 +367,7 @@ bind_confirm(mainMod .. " + ALT + V ",  noctCall .. "panel-toggle clipboard")
 -- Keybinds Are Empty = n/A
 
 -- Media, Creative, Gaming & System Monitoring Apps
-bind_locked(mainMod .. " + SHIFT + Z", "audacious")
+bind_confirm(mainMod .. " + SHIFT + Z", "audacious")
 bind_confirm(mainMod .. " + SHIFT + V", "wordcraft")
 bind_confirm(mainMod .. " + SHIFT + K", "sober-gaming")
 bind_confirm(mainMod .. " + SHIFT + B", "kitty -e btop")
