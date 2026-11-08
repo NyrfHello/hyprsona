@@ -368,7 +368,7 @@ bind_confirm(mainMod .. " + ALT + V ",  noctCall .. "panel-toggle clipboard")
 
 -- Media, Creative, Gaming & System Monitoring Apps
 bind_locked(mainMod .. " + SHIFT + Z", "audacious")
-bind_locked(mainMod .. " + SHIFT + V", "wordcraft")
+bind_confirm(mainMod .. " + SHIFT + V", "wordcraft")
 bind_confirm(mainMod .. " + SHIFT + K", "sober-gaming")
 bind_confirm(mainMod .. " + SHIFT + B", "kitty -e btop")
 bind_locked(mainMod .. " + SHIFT + O",  "kitty -e agy")
