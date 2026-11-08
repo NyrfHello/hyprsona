@@ -59,7 +59,7 @@ local function prepare_locked(cmd)
         if current_token == locked_session_token then
             cancel_locked()
         end
-    end, { timeout = 2500, type = "oneshot" })
+    end, { timeout = 1725, type = "oneshot" })
 end
 
 local function confirm_locked()
