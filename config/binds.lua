@@ -332,7 +332,6 @@ hl.bind("XF86AudioMicMute",      hl.dsp.exec_cmd(noctCall .. "mic-mute"),    { l
 hl.bind("XF86TouchpadToggle",    hl.dsp.exec_cmd("/home/nyrfhello/.local/bin/touchpad-toggle"), { locked = true })
 hl.bind("XF86TouchpadOff",       hl.dsp.exec_cmd("/home/nyrfhello/.local/bin/touchpad-toggle"), { locked = true })
 hl.bind("XF86TouchpadOn",        hl.dsp.exec_cmd("/home/nyrfhello/.local/bin/touchpad-toggle"), { locked = true })
-hl.bind(mainMod .. " + ALT + T", hl.dsp.exec_cmd("/home/nyrfhello/.local/bin/touchpad-toggle"))
 
 -- Media Playback Transport Controls
 hl.bind("XF86AudioPlay",         hl.dsp.exec_cmd(noctCall .. "media toggle"),   { locked = true })
