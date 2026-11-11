@@ -13,3 +13,12 @@ hl.monitor({
     position  = "auto",
     scale     = "1",
 })
+
+-- mirror
+hl.monitor({
+    output = "HDMI-A-1",   -- proyektor
+    mode = "preferred",
+    position = "auto",   -- ditaruh di sebelah kanan monitor utama
+    scale = 1.07,
+    mirror = "eDP-1",
+})
