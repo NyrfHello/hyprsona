@@ -10,3 +10,4 @@
 -- hl.env("__GL_GSYNC_ALLOWED", "1") -- Controls if G-Sync capable monitors should use Variable Refresh Rate (VRR)
 
 -- i don't know
+-- i know
