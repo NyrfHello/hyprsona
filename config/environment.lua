@@ -11,4 +11,4 @@
 
 -- i don't know
 -- i know
--- i]m just bored alr?
+-- i'm just bored alr?
