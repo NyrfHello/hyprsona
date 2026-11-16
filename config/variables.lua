@@ -10,6 +10,7 @@ MESSAGE      = "/home/nyrfhello/Downloads/Yapfast-0.3.0-x86_64.AppImage"
 TASK_MANAGER = "btop"
 MUSIC        = "spotifast"
 CODE         = TERMINAL .. " -e nvim"
+CODE2        = "vscodium"
 CHAT         = "zapfast"
 
 -- Monitors

@@ -82,6 +82,8 @@ local unity     = "^([Uu]nity.*|[Uu]nity[Hh]ub.*)$"
 
 hl.window_rule({ match = { class = browsers }, opacity = "1.0 override 1.0 override" })
 hl.window_rule({ match = { class = unity }, opacity = "1.0 override 1.0 override" })
+-- hl.window_rule({ match = { class = "^([Aa]udacious.*)$" }, opacity = "0.44 override 0.44 override" })
+hl.window_rule({ match = { class = "^(org\\.kde\\.dolphin)$" }, opacity = "0.75 override 0.75 override" })
 hl.window_rule({ match = { class = terminals }, opacity = "1.0 override" }) -- Override opacity in favor of terminal settings for opacity. If your terminal doesn't support transparency, you can remove this rule.
 hl.window_rule({ match = { class = "^(mpv|org.kde.haruna|.*plex.*|org\\.kde\\.gwenview|.*vlc.*)$" }, opacity = "1.0 override" })
 
