@@ -9,7 +9,7 @@ GAME         = "steam"
 MESSAGE      = "/home/nyrfhello/Downloads/Yapfast-0.3.0-x86_64.AppImage"
 TASK_MANAGER = "btop"
 MUSIC        = "spotifast"
-CODE         = "vscodium"
+CODE         = "nvim"
 CHAT         = "zapfast"
 
 -- Monitors
