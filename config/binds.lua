@@ -4,9 +4,8 @@
 -- workspace counts, monitor identifiers, and AZERTY physical keycode mappings.
 -- ============================================================================
 
-local mainMod      = "SUPER"
-local browser      = "brave-origin"
-local noctCall     = "noctalia msg "
+local mainMod = "SUPER"
+local noctCall = "noctalia msg "
 local launchPrefix = "uwsm app -- " -- if you are not using UWSM, make this empty (e.g. "")
 
 -- Set total number of standard workspaces
@@ -26,10 +25,16 @@ local MONITOR8 = MONITOR8 or "8"
 -- Maps logical digit/position (0..11) to physical evdev keycodes
 -- 1..9 => 10..18, 0 => 19, 10 => 20 (minus/bracket), 11 => 21 (equals)
 local function digitCode(d)
-    if d == 0  then return "code:19" end
-    if d == 10 then return "code:20" end
-    if d == 11 then return "code:21" end
-    return "code:" .. (9 + d)
+	if d == 0 then
+		return "code:19"
+	end
+	if d == 10 then
+		return "code:20"
+	end
+	if d == 11 then
+		return "code:21"
+	end
+	return "code:" .. (9 + d)
 end
 
 -- ============================================================================
@@ -44,93 +49,97 @@ local locked_session_token = 0
 local locked_binds = {}
 
 local function cancel_locked()
-    locked_session_token = locked_session_token + 1
-    pending_locked_cmd = nil
-    hl.dispatch(hl.dsp.submap("reset"))
+	locked_session_token = locked_session_token + 1
+	pending_locked_cmd = nil
+	hl.dispatch(hl.dsp.submap("reset"))
 end
 
 local function prepare_locked(cmd)
-    locked_session_token = locked_session_token + 1
-    local current_token = locked_session_token
-    pending_locked_cmd = cmd
-    hl.dispatch(hl.dsp.submap("locked_confirm"))
+	locked_session_token = locked_session_token + 1
+	local current_token = locked_session_token
+	pending_locked_cmd = cmd
+	hl.dispatch(hl.dsp.submap("locked_confirm"))
 
-    hl.timer(function()
-        if current_token == locked_session_token then
-            cancel_locked()
-        end
-    end, { timeout = 1725, type = "oneshot" })
+	hl.timer(function()
+		if current_token == locked_session_token then
+			cancel_locked()
+		end
+	end, { timeout = 1725, type = "oneshot" })
 end
 
 local function confirm_locked()
-    if pending_locked_cmd then
-        local cmd = pending_locked_cmd
-        locked_session_token = locked_session_token + 1
-        pending_locked_cmd = nil
-        hl.dispatch(hl.dsp.submap("reset"))
-        hl.exec_cmd(cmd)
-    else
-        cancel_locked()
-    end
+	if pending_locked_cmd then
+		local cmd = pending_locked_cmd
+		locked_session_token = locked_session_token + 1
+		pending_locked_cmd = nil
+		hl.dispatch(hl.dsp.submap("reset"))
+		hl.exec_cmd(cmd)
+	else
+		cancel_locked()
+	end
 end
 
-local term_lock     = "/tmp/.lock_term"
-local term_check    = "find /tmp/.lock_term -newermt '-30 seconds' 2>/dev/null"
+local term_lock = "/tmp/.lock_term"
+local term_check = "find /tmp/.lock_term -newermt '-30 seconds' 2>/dev/null"
 
 local function is_cached(check_cmd)
-    if not check_cmd then return false end
-    local handle = io.popen(check_cmd)
-    if not handle then return false end
-    local out = handle:read("*a")
-    handle:close()
-    return out ~= nil and out ~= ""
+	if not check_cmd then
+		return false
+	end
+	local handle = io.popen(check_cmd)
+	if not handle then
+		return false
+	end
+	local out = handle:read("*a")
+	handle:close()
+	return out ~= nil and out ~= ""
 end
 
 local function bind_locked(key, target_cmd, opts, lock_file, check_cmd, raw_command)
-    local full_cmd
-    if raw_command then
-        full_cmd = target_cmd
-    elseif lock_file then
-        full_cmd = string.format(
-            '(printf "#!/bin/sh\\ntrue\\n" > /tmp/locked && chmod +x /tmp/locked && timeout 7.5s pkexec /tmp/locked && rm -f /tmp/locked && touch %s) >/dev/null 2>&1 && (%s)',
-            lock_file, target_cmd
-        )
-    else
-        full_cmd = string.format(
-            '(printf "#!/bin/sh\\ntrue\\n" > /tmp/locked && chmod +x /tmp/locked && timeout 7.5s pkexec /tmp/locked && rm -f /tmp/locked) >/dev/null 2>&1 && (%s)',
-            target_cmd
-        )
-    end
+	local full_cmd
+	if raw_command then
+		full_cmd = target_cmd
+	elseif lock_file then
+		full_cmd = string.format(
+			'(printf "#!/bin/sh\\ntrue\\n" > /tmp/locked && chmod +x /tmp/locked && timeout 7.5s pkexec /tmp/locked && rm -f /tmp/locked && touch %s) >/dev/null 2>&1 && (%s)',
+			lock_file,
+			target_cmd
+		)
+	else
+		full_cmd = string.format(
+			'(printf "#!/bin/sh\\ntrue\\n" > /tmp/locked && chmod +x /tmp/locked && timeout 7.5s pkexec /tmp/locked && rm -f /tmp/locked) >/dev/null 2>&1 && (%s)',
+			target_cmd
+		)
+	end
 
-    local function on_trigger()
-        if is_cached(check_cmd) then
-            hl.exec_cmd(target_cmd)
-        else
-            prepare_locked(full_cmd)
-        end
-    end
+	local function on_trigger()
+		if is_cached(check_cmd) then
+			hl.exec_cmd(target_cmd)
+		else
+			prepare_locked(full_cmd)
+		end
+	end
 
-    local function on_submap()
-        if is_cached(check_cmd) then
-            cancel_locked()
-            hl.exec_cmd(target_cmd)
-        else
-            prepare_locked(full_cmd)
-        end
-    end
+	local function on_submap()
+		if is_cached(check_cmd) then
+			cancel_locked()
+			hl.exec_cmd(target_cmd)
+		else
+			prepare_locked(full_cmd)
+		end
+	end
 
-    table.insert(locked_binds, { key = key, on_submap = on_submap, opts = opts })
-    hl.bind(key, on_trigger, opts)
+	table.insert(locked_binds, { key = key, on_submap = on_submap, opts = opts })
+	hl.bind(key, on_trigger, opts)
 end
 
 local function bind_confirm(key, target_cmd, opts)
-    local function on_action()
-        prepare_locked(target_cmd)
-    end
-    table.insert(locked_binds, { key = key, on_submap = on_action, opts = opts })
-    hl.bind(key, on_action, opts)
+	local function on_action()
+		prepare_locked(target_cmd)
+	end
+	table.insert(locked_binds, { key = key, on_submap = on_action, opts = opts })
+	hl.bind(key, on_action, opts)
 end
-
 
 -- ============================================================================
 -- WINDOW MANAGEMENT
@@ -140,26 +149,26 @@ end
 
 -- Window Lifecycle & Layout States (Close, Kill, Float, Fullscreen, Split)
 -- hl.bind(mainMod .. " + Escape",    hl.dsp.exec_cmd("hyprctl kill"))
-hl.bind(mainMod .. " + SHIFT + Q",            hl.dsp.window.close())
-hl.bind(mainMod .. " + CTRL + SHIFT + Q",    hl.dsp.window.kill())
-hl.bind(mainMod .. " + Space",        hl.dsp.window.float({ action = "toggle" }))
-hl.bind(mainMod .. " + ALT + Space",  hl.dsp.window.fullscreen({ mode = 1 }))
-hl.bind(mainMod .. " + ALT + F",      hl.dsp.window.fullscreen())
-hl.bind("ALT + TAB",                  hl.dsp.layout("togglesplit"))
+hl.bind(mainMod .. " + SHIFT + Q", hl.dsp.window.close())
+hl.bind(mainMod .. " + CTRL + SHIFT + Q", hl.dsp.window.kill())
+hl.bind(mainMod .. " + Space", hl.dsp.window.float({ action = "toggle" }))
+hl.bind(mainMod .. " + ALT + Space", hl.dsp.window.fullscreen({ mode = 1 }))
+hl.bind(mainMod .. " + ALT + F", hl.dsp.window.fullscreen())
+hl.bind("ALT + TAB", hl.dsp.layout("togglesplit"))
 
 -- Directional Window Focus & Window Switcher
-hl.bind(mainMod .. " + Left",         hl.dsp.focus({ direction = "left" }))
-hl.bind(mainMod .. " + Right",        hl.dsp.focus({ direction = "right" }))
-hl.bind(mainMod .. " + Up",           hl.dsp.focus({ direction = "up" }))
-hl.bind(mainMod .. " + Down",         hl.dsp.focus({ direction = "down" }))
+hl.bind(mainMod .. " + Left", hl.dsp.focus({ direction = "left" }))
+hl.bind(mainMod .. " + Right", hl.dsp.focus({ direction = "right" }))
+hl.bind(mainMod .. " + Up", hl.dsp.focus({ direction = "up" }))
+hl.bind(mainMod .. " + Down", hl.dsp.focus({ direction = "down" }))
 -- hl.bind("ALT + Tab",               hl.dsp.window.cycle_next())
 -- hl.bind(mainMod .. " + P",         hl.dsp.exec_cmd(noctCall .. "window-switcher hold all"))
 
 -- Move Active Window Directionally Within Current Workspace
-hl.bind(mainMod .. " + SHIFT + Up",    hl.dsp.window.move({ direction = "u" }))
+hl.bind(mainMod .. " + SHIFT + Up", hl.dsp.window.move({ direction = "u" }))
 hl.bind(mainMod .. " + SHIFT + Right", hl.dsp.window.move({ direction = "r" }))
-hl.bind(mainMod .. " + SHIFT + Left",  hl.dsp.window.move({ direction = "l" }))
-hl.bind(mainMod .. " + SHIFT + Down",  hl.dsp.window.move({ direction = "d" }))
+hl.bind(mainMod .. " + SHIFT + Left", hl.dsp.window.move({ direction = "l" }))
+hl.bind(mainMod .. " + SHIFT + Down", hl.dsp.window.move({ direction = "d" }))
 
 -- Move Active Window Directly to Specific Monitors (1..8, 0)
 -- hl.bind(mainMod .. " + " .. digitCode(1), hl.dsp.window.move({ monitor = MONITOR1 }))
@@ -173,11 +182,11 @@ hl.bind(mainMod .. " + SHIFT + Down",  hl.dsp.window.move({ direction = "d" }))
 -- hl.bind(mainMod .. " + " .. digitCode(0), hl.dsp.window.move({ monitor = MONITOR0 }))
 
 -- Move Active Window Across Adjacent Monitors & Workspaces (Keyboard & Scroll)
-hl.bind(mainMod .. " + SHIFT + mouse_up",             hl.dsp.window.move({ monitor   = "-1" }))
-hl.bind(mainMod .. " + SHIFT + mouse_down",           hl.dsp.window.move({ monitor   = "+1" }))
-hl.bind(mainMod .. " + CONTROL + SHIFT + Right",      hl.dsp.window.move({ workspace = "m+1" }))
-hl.bind(mainMod .. " + CONTROL + SHIFT + Left",       hl.dsp.window.move({ workspace = "m-1" }))
-hl.bind(mainMod .. " + CONTROL + SHIFT + mouse_up",   hl.dsp.window.move({ workspace = "m-1" }))
+hl.bind(mainMod .. " + SHIFT + mouse_up", hl.dsp.window.move({ monitor = "-1" }))
+hl.bind(mainMod .. " + SHIFT + mouse_down", hl.dsp.window.move({ monitor = "+1" }))
+hl.bind(mainMod .. " + CONTROL + SHIFT + Right", hl.dsp.window.move({ workspace = "m+1" }))
+hl.bind(mainMod .. " + CONTROL + SHIFT + Left", hl.dsp.window.move({ workspace = "m-1" }))
+hl.bind(mainMod .. " + CONTROL + SHIFT + mouse_up", hl.dsp.window.move({ workspace = "m-1" }))
 hl.bind(mainMod .. " + CONTROL + SHIFT + mouse_down", hl.dsp.window.move({ workspace = "m+1" }))
 
 -- Resize Active Window with Keyboard (repeating = true allows holding the key)
@@ -190,19 +199,19 @@ hl.bind(mainMod .. " + CONTROL + SHIFT + mouse_down", hl.dsp.window.move({ works
 -- hl.bind(mainMod .. " + ALT + 0", hl.dsp.window.resize({ x = 1280, y = 720, relative = false }))
 
 -- Mouse Window Dragging & Resizing (requires { mouse = true } flag)
-hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(),   { mouse = true })
+hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
 hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 
 -- Move Active Window to Workspaces (1..NUM_WPM) and Follow Focus
 for i = 1, NUM_WPM do
-    hl.bind(mainMod .. " + SHIFT + CTRL + " .. digitCode(i), hl.dsp.window.move({ workspace = tostring(i) }))
+	hl.bind(mainMod .. " + SHIFT + CTRL + " .. digitCode(i), hl.dsp.window.move({ workspace = tostring(i) }))
 end
 
 -- Swap Active Tile Directly with Adjacent Neighbor (Left, Right, Up, Down)
-hl.bind(mainMod .. " + ALT + Left",  hl.dsp.window.swap({ direction = "l" }))
+hl.bind(mainMod .. " + ALT + Left", hl.dsp.window.swap({ direction = "l" }))
 hl.bind(mainMod .. " + ALT + Right", hl.dsp.window.swap({ direction = "r" }))
-hl.bind(mainMod .. " + ALT + Up",    hl.dsp.window.swap({ direction = "u" }))
-hl.bind(mainMod .. " + ALT + Down",  hl.dsp.window.swap({ direction = "d" }))
+hl.bind(mainMod .. " + ALT + Up", hl.dsp.window.swap({ direction = "u" }))
+hl.bind(mainMod .. " + ALT + Down", hl.dsp.window.swap({ direction = "d" }))
 
 -- Toggle Terminal Window Swallowing
 -- hl.bind(mainMod .. " + Backspace", hl.dsp.window.toggle_swallow())
@@ -217,49 +226,56 @@ hl.bind(mainMod .. " + ALT + Down",  hl.dsp.window.swap({ direction = "d" }))
 local is_minimized = false
 
 hl.bind(mainMod .. " + SHIFT + grave", function()
-    if not is_minimized then
-        -- 1. Minimize the currently focused window
-        hl.dispatch(hl.dsp.window.tag({ tag = "+minimized" }))
-        hl.dispatch(hl.dsp.window.move({
-            workspace = "special:minimized",
-            follow    = false,
-        }))
-        is_minimized = true
-    else
-        -- 2. Restore the tagged window back to the current workspace (+0)
-        hl.dispatch(hl.dsp.window.move({
-            window    = "tag:minimized",
-            workspace = "+0",
-            follow    = true,
-        }))
-        hl.dispatch(hl.dsp.window.tag({
-            window = "tag:minimized",
-            tag    = "-minimized",
-        }))
-        is_minimized = false
-    end
+	if not is_minimized then
+		-- 1. Minimize the currently focused window
+		hl.dispatch(hl.dsp.window.tag({ tag = "+minimized" }))
+		hl.dispatch(hl.dsp.window.move({
+			workspace = "special:minimized",
+			follow = false,
+		}))
+		is_minimized = true
+	else
+		-- 2. Restore the tagged window back to the current workspace (+0)
+		hl.dispatch(hl.dsp.window.move({
+			window = "tag:minimized",
+			workspace = "+0",
+			follow = true,
+		}))
+		hl.dispatch(hl.dsp.window.tag({
+			window = "tag:minimized",
+			tag = "-minimized",
+		}))
+		is_minimized = false
+	end
 end)
 
 -- Screen / Cursor Zoom Controls (Clamped between 1.0x and 3.0x)
 local function zoomfunction(value)
-    local zoomvalue = hl.get_config("cursor:zoom_factor")
-    if (zoomvalue + value) > 3.0 then
-        hl.config({ cursor = { zoom_factor = 3.0 } })
-    elseif (zoomvalue + value) < 1.0 then
-        hl.config({ cursor = { zoom_factor = 1.0 } })
-    else
-        hl.config({ cursor = { zoom_factor = zoomvalue + value } })
-    end
+	local zoomvalue = hl.get_config("cursor:zoom_factor")
+	if (zoomvalue + value) > 3.0 then
+		hl.config({ cursor = { zoom_factor = 3.0 } })
+	elseif (zoomvalue + value) < 1.0 then
+		hl.config({ cursor = { zoom_factor = 1.0 } })
+	else
+		hl.config({ cursor = { zoom_factor = zoomvalue + value } })
+	end
 end
 
 -- Standard Keyboard Zoom In/Out
-hl.bind("SHIFT + ALT + Minus",     function() zoomfunction(-0.3) end, { repeating = true })
-hl.bind("SHIFT + ALT + Plus",      function() zoomfunction(0.3)  end, { repeating = true })
+hl.bind("SHIFT + ALT + Minus", function()
+	zoomfunction(-0.3)
+end, { repeating = true })
+hl.bind("SHIFT + ALT + Plus", function()
+	zoomfunction(0.3)
+end, { repeating = true })
 
 -- Numpad / Keypad Zoom In/Out (code:82 = KP_Subtract, code:86 = KP_Add)
-hl.bind(mainMod .. " + code:82",   function() zoomfunction(-0.3) end, { repeating = true })
-hl.bind(mainMod .. " + code:86",   function() zoomfunction(0.3)  end, { repeating = true })
-
+hl.bind(mainMod .. " + code:82", function()
+	zoomfunction(-0.3)
+end, { repeating = true })
+hl.bind(mainMod .. " + code:86", function()
+	zoomfunction(0.3)
+end, { repeating = true })
 
 -- ============================================================================
 -- SHELL PANELS, LAUNCHERS & SESSION POWER CONTROLS
@@ -275,43 +291,49 @@ bind_confirm(mainMod .. " + ALT + B", noctCall .. "panel-toggle control-center b
 bind_confirm(mainMod .. " + ALT + A", noctCall .. "panel-toggle control-center audio")
 bind_confirm(mainMod .. " + ALT + M", noctCall .. "panel-toggle control-center weather")
 bind_confirm(mainMod .. " + ALT + S", noctCall .. "panel-toggle control-center system")
-hl.bind(mainMod .. " + ALT + P",      hl.dsp.exec_cmd('noctalia msg power-set power-saver'))
+hl.bind(mainMod .. " + ALT + P", hl.dsp.exec_cmd("noctalia msg power-set power-saver"))
 bind_confirm(mainMod .. " + ALT + N", noctCall .. "panel-toggle control-center network")
 bind_locked(mainMod .. " + SHIFT + Tab", noctCall .. "panel-toggle launcher")
-hl.bind(mainMod .. " + period",        hl.dsp.exec_cmd(noctCall .. "panel-toggle launcher /emo"))
-bind_locked(mainMod .. " + ALT + U",  "kitty -e cachyos-hello")
+hl.bind(mainMod .. " + period", hl.dsp.exec_cmd(noctCall .. "panel-toggle launcher /emo"))
+bind_locked(mainMod .. " + ALT + U", "kitty -e cachyos-hello")
 
 -- hl.bind(mainMod .. " + BackSpace",  hl.dsp.exec_cmd("noctalia msg plugin noctalia/screen_recorder:service all toggle"))
 -- hl.bind(mainMod .. " + L",          hl.dsp.exec_cmd(noctCall .. "session lock"))
 -- hl.bind(mainMod .. " + ALT + ESCAPE", hl.dsp.exec_cmd(noctCall .. "panel-toggle session"))
 
 -- System Shutdown (mainMod held first, supports both orders of Q and Escape)
-hl.bind(mainMod .. " + Q + Escape",    hl.dsp.exec_cmd("systemctl --no-wall poweroff"))
-hl.bind(mainMod .. " + Escape + Q",    hl.dsp.exec_cmd("systemctl --no-wall poweroff"))
+hl.bind(mainMod .. " + Q + Escape", hl.dsp.exec_cmd("systemctl --no-wall poweroff"))
+hl.bind(mainMod .. " + Escape + Q", hl.dsp.exec_cmd("systemctl --no-wall poweroff"))
 
 -- System Reboot (mainMod held first, supports both orders of R and Escape)
-hl.bind(mainMod .. " + R + Escape",    hl.dsp.exec_cmd("systemctl --no-wall reboot"))
-hl.bind(mainMod .. " + Escape + R",    hl.dsp.exec_cmd("systemctl --no-wall reboot"))
+hl.bind(mainMod .. " + R + Escape", hl.dsp.exec_cmd("systemctl --no-wall reboot"))
+hl.bind(mainMod .. " + Escape + R", hl.dsp.exec_cmd("systemctl --no-wall reboot"))
 
 -- Reboot to UEFI Firmware / BIOS Setup (mainMod held first, both orders of B and Escape)
 -- hl.bind(mainMod .. " + B + Escape", hl.dsp.exec_cmd("systemctl --no-wall reboot --firmware-setup"))
 -- hl.bind(mainMod .. " + Escape + B", hl.dsp.exec_cmd("systemctl --no-wall reboot --firmware-setup"))
 
 -- Exit Hyprland / Log Out Session (mainMod held first, both orders of L and Escape)
-hl.bind(mainMod .. " + E + Escape",    hl.dsp.exec_cmd("hyprctl dispatch exit"))
-hl.bind(mainMod .. " + Escape + E",    hl.dsp.exec_cmd("hyprctl dispatch exit"))
+hl.bind(mainMod .. " + E + Escape", hl.dsp.exec_cmd("hyprctl dispatch exit"))
+hl.bind(mainMod .. " + Escape + E", hl.dsp.exec_cmd("hyprctl dispatch exit"))
 
 -- Screenlock Noctalia (mainMod held first, both orders of L and Escape)
-hl.bind(mainMod .. " + L + Escape",    hl.dsp.exec_cmd(noctCall .. "session lock"))
-hl.bind(mainMod .. " + Escape + L",    hl.dsp.exec_cmd(noctCall .. "session lock"))
+hl.bind(mainMod .. " + L + Escape", hl.dsp.exec_cmd(noctCall .. "session lock"))
+hl.bind(mainMod .. " + Escape + L", hl.dsp.exec_cmd(noctCall .. "session lock"))
 
 -- Screen Brightness / Restore Toggle (both orders of S and Escape)
-hl.bind(mainMod .. " + S + Escape",    hl.dsp.exec_cmd("sh -c 'if [ $(brightnessctl g) -gt 0 ]; then brightnessctl -s set 0; else brightnessctl -r; fi'"))
-hl.bind(mainMod .. " + Escape + S",    hl.dsp.exec_cmd("sh -c 'if [ $(brightnessctl g) -gt 0 ]; then brightnessctl -s set 0; else brightnessctl -r; fi'"))
+hl.bind(
+	mainMod .. " + S + Escape",
+	hl.dsp.exec_cmd("sh -c 'if [ $(brightnessctl g) -gt 0 ]; then brightnessctl -s set 0; else brightnessctl -r; fi'")
+)
+hl.bind(
+	mainMod .. " + Escape + S",
+	hl.dsp.exec_cmd("sh -c 'if [ $(brightnessctl g) -gt 0 ]; then brightnessctl -s set 0; else brightnessctl -r; fi'")
+)
 
 -- Caffeine Mode (Inhibit Idle / Auto-Sleep)
-hl.bind(mainMod .. " + Escape + D",    hl.dsp.exec_cmd('noctalia msg caffeine-toggle'))
-hl.bind(mainMod .. " + D + Escape",    hl.dsp.exec_cmd('noctalia msg caffeine-toggle'))
+hl.bind(mainMod .. " + Escape + D", hl.dsp.exec_cmd("noctalia msg caffeine-toggle"))
+hl.bind(mainMod .. " + D + Escape", hl.dsp.exec_cmd("noctalia msg caffeine-toggle"))
 
 -- ============================================================================
 -- HARDWARE FUNCTION KEYS (AUDIO, WEBCAM, MEDIA & BRIGHTNESS)
@@ -319,30 +341,29 @@ hl.bind(mainMod .. " + D + Escape",    hl.dsp.exec_cmd('noctalia msg caffeine-to
 -- ============================================================================
 
 -- Volume & Microphone Controls
-hl.bind("XF86AudioRaiseVolume",  hl.dsp.exec_cmd(noctCall .. "volume-up 1"),   { locked = true, repeating = true })
-hl.bind("XF86AudioLowerVolume",  hl.dsp.exec_cmd(noctCall .. "volume-down 1"), { locked = true, repeating = true })
-hl.bind("XF86AudioMute",         hl.dsp.exec_cmd(noctCall .. "volume-mute"), { locked = true })
-hl.bind("XF86AudioMicMute",      hl.dsp.exec_cmd(noctCall .. "mic-mute"),    { locked = true }) -- Fn+F8: mute/unmute mic
+hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd(noctCall .. "volume-up 1"), { locked = true, repeating = true })
+hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd(noctCall .. "volume-down 1"), { locked = true, repeating = true })
+hl.bind("XF86AudioMute", hl.dsp.exec_cmd(noctCall .. "volume-mute"), { locked = true })
+hl.bind("XF86AudioMicMute", hl.dsp.exec_cmd(noctCall .. "mic-mute"), { locked = true }) -- Fn+F8: mute/unmute mic
 
 -- Webcam Driver Toggle (ASUS Fn+F10 = XF86WebCam):
 -- Toggles the UVC webcam off/on by unbinding/rebinding the uvcvideo driver (needs passwordless sudo rule).
 -- hl.bind("XF86WebCam",            hl.dsp.exec_cmd("/home/nyrfhello/.local/bin/camera-toggle-user"), { locked = true })
 
 -- Touchpad Toggle (ASUS Fn+F6 = XF86TouchpadToggle, with Super+Alt+T fallback)
-hl.bind("XF86TouchpadToggle",    hl.dsp.exec_cmd("/home/nyrfhello/.local/bin/touchpad-toggle"), { locked = true })
-hl.bind("XF86TouchpadOff",       hl.dsp.exec_cmd("/home/nyrfhello/.local/bin/touchpad-toggle"), { locked = true })
-hl.bind("XF86TouchpadOn",        hl.dsp.exec_cmd("/home/nyrfhello/.local/bin/touchpad-toggle"), { locked = true })
+hl.bind("XF86TouchpadToggle", hl.dsp.exec_cmd("/home/nyrfhello/.local/bin/touchpad-toggle"), { locked = true })
+hl.bind("XF86TouchpadOff", hl.dsp.exec_cmd("/home/nyrfhello/.local/bin/touchpad-toggle"), { locked = true })
+hl.bind("XF86TouchpadOn", hl.dsp.exec_cmd("/home/nyrfhello/.local/bin/touchpad-toggle"), { locked = true })
 
 -- Media Playback Transport Controls
-hl.bind("XF86AudioPlay",         hl.dsp.exec_cmd(noctCall .. "media toggle"),   { locked = true })
-hl.bind("XF86AudioPause",        hl.dsp.exec_cmd(noctCall .. "media toggle"),   { locked = true })
-hl.bind("XF86AudioNext",         hl.dsp.exec_cmd(noctCall .. "media next"),     { locked = true })
-hl.bind("XF86AudioPrev",         hl.dsp.exec_cmd(noctCall .. "media previous"), { locked = true })
+hl.bind("XF86AudioPlay", hl.dsp.exec_cmd(noctCall .. "media toggle"), { locked = true })
+hl.bind("XF86AudioPause", hl.dsp.exec_cmd(noctCall .. "media toggle"), { locked = true })
+hl.bind("XF86AudioNext", hl.dsp.exec_cmd(noctCall .. "media next"), { locked = true })
+hl.bind("XF86AudioPrev", hl.dsp.exec_cmd(noctCall .. "media previous"), { locked = true })
 
 -- Display Backlight Brightness Controls
-hl.bind("XF86MonBrightnessUp",   hl.dsp.exec_cmd(noctCall .. "brightness-up 1"),   { locked = true, repeating = true })
+hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd(noctCall .. "brightness-up 1"), { locked = true, repeating = true })
 hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd(noctCall .. "brightness-down 1"), { locked = true, repeating = true })
-
 
 -- ============================================================================
 -- DESKTOP UTILITIES, APPLICATION SHORTCUTS & WEB LAUNCHERS
@@ -352,14 +373,14 @@ hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd(noctCall .. "brightness-down 1"
 
 -- Screen Capture & Color Picker
 bind_confirm(mainMod .. " + ALT + O ", "hyprpicker -a -n")
-hl.bind("Print",                       hl.dsp.exec_cmd(noctCall .. "screenshot-region"))
-hl.bind(mainMod .. " + Print",         hl.dsp.exec_cmd(noctCall .. "screenshot-fullscreen"))
+hl.bind("Print", hl.dsp.exec_cmd(noctCall .. "screenshot-region"))
+hl.bind(mainMod .. " + Print", hl.dsp.exec_cmd(noctCall .. "screenshot-fullscreen"))
 
 -- Theming & Wallpaper Picker
 -- hl.bind(mainMod .. " + ALT + W",       hl.dsp.exec_cmd(noctCall .. "panel-toggle nomadcxx/gslapper:picker"))
 
 -- Clipboard History Manager
-bind_confirm(mainMod .. " + ALT + V ",  noctCall .. "panel-toggle clipboard")
+bind_confirm(mainMod .. " + ALT + V ", noctCall .. "panel-toggle clipboard")
 
 -- Dedicated Software & Website Launch Binds
 -- Q is for system
@@ -370,7 +391,7 @@ bind_confirm(mainMod .. " + SHIFT + Z", "audacious")
 bind_confirm(mainMod .. " + SHIFT + V", "wordcraft")
 bind_confirm(mainMod .. " + SHIFT + K", "sober-gaming")
 bind_confirm(mainMod .. " + SHIFT + B", "kitty -e btop")
-bind_locked(mainMod .. " + SHIFT + O",  "kitty -e agy")
+bind_locked(mainMod .. " + SHIFT + O", "kitty -e agy")
 bind_confirm(mainMod .. " + SHIFT + N", "kitty -e ncdu")
 bind_confirm(mainMod .. " + SHIFT + U", "unityhub")
 bind_confirm(mainMod .. " + SHIFT + F", "figma-linux")
@@ -392,7 +413,7 @@ bind_locked(mainMod .. " + SHIFT + R", launchPrefix .. TERMINAL, nil, term_lock,
 bind_locked(mainMod .. " + SHIFT + E", launchPrefix .. " " .. FILE_MANAGER)
 bind_locked(mainMod .. " + SHIFT + X", launchPrefix .. " " .. EDITOR)
 bind_confirm(mainMod .. " + SHIFT + L", "/home/nyrfhello/.local/bin/launch-game")
-bind_confirm(mainMod .. " + ALT + L",   "/home/nyrfhello/.local/bin/launch-game steam://rungameid/1973530")
+bind_confirm(mainMod .. " + ALT + L", "/home/nyrfhello/.local/bin/launch-game steam://rungameid/1973530")
 bind_locked(mainMod .. " + SHIFT + D", launchPrefix .. " " .. MESSAGE)
 bind_locked(mainMod .. " + SHIFT + C", launchPrefix .. " " .. CODE)
 bind_locked(mainMod .. " + ALT + C", launchPrefix .. " " .. CODE2)
@@ -408,10 +429,28 @@ bind_locked(mainMod .. " + SHIFT + W", launchPrefix .. " " .. CHAT)
 -- hl.bind(mainMod .. " + R + M",      hl.dsp.exec_cmd('([ -n "$(find /tmp/.lock_term -mmin -30 2>/dev/null)" ] || pkexec touch /tmp/.lock_term) && ' .. launchPrefix .. TERMINAL .. ' -e mousiki'))
 
 -- Horizon multiplayer start
-bind_locked(mainMod .. " + ALT + M",   "sh -c 'if systemctl is-active --quiet tailscaled; then ACT=stop; MSG=\"Tailscale Stopped\"; else ACT=start; MSG=\"Tailscale Started\"; fi; (printf \"#!/bin/sh\\nsystemctl $ACT tailscaled\\n\" > /tmp/locked && chmod +x /tmp/locked && timeout 7.5s pkexec /tmp/locked && rm -f /tmp/locked) >/dev/null 2>&1 && (noctalia msg notification-show \"Tailscale\" \"$MSG\" 2>/dev/null || notify-send \"Tailscale\" \"$MSG\")'", nil, nil, nil, true)
+bind_locked(
+	mainMod .. " + ALT + M",
+	'sh -c \'if systemctl is-active --quiet tailscaled; then ACT=stop; MSG="Tailscale Stopped"; else ACT=start; MSG="Tailscale Started"; fi; (printf "#!/bin/sh\\nsystemctl $ACT tailscaled\\n" > /tmp/locked && chmod +x /tmp/locked && timeout 7.5s pkexec /tmp/locked && rm -f /tmp/locked) >/dev/null 2>&1 && (noctalia msg notification-show "Tailscale" "$MSG" 2>/dev/null || notify-send "Tailscale" "$MSG")\'',
+	nil,
+	nil,
+	nil,
+	true
+)
 
 -- Local XAMPP Web Server Toggle
-bind_locked(mainMod .. " + ALT + X", "sh -c 'if pgrep -f \"/opt/lampp/.*([h]ttpd|[m]ysqld)\" >/dev/null; then CMD=\"/opt/lampp/lampp stop\"; MSG=\"XAMPP Stopped\"; else CMD=\"/opt/lampp/lampp start && chown -R " .. (os.getenv("USER") or "nyrfhello") .. ":" .. (os.getenv("USER") or "nyrfhello") .. " /opt/lampp/htdocs\"; MSG=\"XAMPP Started\"; fi; (printf \"#!/bin/sh\\n%s\\n\" \"$CMD\" > /tmp/locked && chmod +x /tmp/locked && timeout 7.5s pkexec /tmp/locked && rm -f /tmp/locked) >/dev/null 2>&1 && (noctalia msg notification-show \"XAMPP\" \"$MSG\" 2>/dev/null || notify-send \"XAMPP\" \"$MSG\")'", nil, nil, nil, true)
+bind_locked(
+	mainMod .. " + ALT + X",
+	'sh -c \'if pgrep -f "/opt/lampp/.*([h]ttpd|[m]ysqld)" >/dev/null; then CMD="/opt/lampp/lampp stop"; MSG="XAMPP Stopped"; else CMD="/opt/lampp/lampp start && chown -R '
+		.. (os.getenv("USER") or "nyrfhello")
+		.. ":"
+		.. (os.getenv("USER") or "nyrfhello")
+		.. ' /opt/lampp/htdocs"; MSG="XAMPP Started"; fi; (printf "#!/bin/sh\\n%s\\n" "$CMD" > /tmp/locked && chmod +x /tmp/locked && timeout 7.5s pkexec /tmp/locked && rm -f /tmp/locked) >/dev/null 2>&1 && (noctalia msg notification-show "XAMPP" "$MSG" 2>/dev/null || notify-send "XAMPP" "$MSG")\'',
+	nil,
+	nil,
+	nil,
+	true
+)
 
 -- ============================================================================
 -- WORKSPACE NAVIGATION, MULTI-MONITOR FOCUS & SYSTEM MAINTENANCE
@@ -433,10 +472,10 @@ bind_locked(mainMod .. " + ALT + X", "sh -c 'if pgrep -f \"/opt/lampp/.*([h]ttpd
 -- Absolute Workspace Focus (Supports both SUPER + SHIFT and SHIFT + SUPER modifier orders)
 -- Workspaces 1..NUM_WPM
 for i = 1, NUM_WPM do
-    -- SUPER + SHIFT
-    hl.bind(mainMod .. " + SHIFT + " .. digitCode(i),     hl.dsp.focus({ workspace = tostring(i) }))
-    -- SHIFT + SUPER
-    hl.bind("SHIFT + " .. mainMod .. " + " .. digitCode(i), hl.dsp.focus({ workspace = tostring(i) }))
+	-- SUPER + SHIFT
+	hl.bind(mainMod .. " + SHIFT + " .. digitCode(i), hl.dsp.focus({ workspace = tostring(i) }))
+	-- SHIFT + SUPER
+	hl.bind("SHIFT + " .. mainMod .. " + " .. digitCode(i), hl.dsp.focus({ workspace = tostring(i) }))
 end
 
 -- Alternative Workspace Focus Using SUPER + ALT (1..NUM_WPM)
@@ -445,9 +484,9 @@ end
 -- end
 
 -- Relative Workspace Navigation (Next, Previous, and Next Empty Workspace on Current Monitor)
-hl.bind(mainMod .. " + SHIFT + Right",  hl.dsp.focus({ workspace = "m+1" }))
-hl.bind(mainMod .. " + SHIFT + Left",   hl.dsp.focus({ workspace = "m-1" }))
-hl.bind(mainMod .. " + SHIFT + Down",   hl.dsp.focus({ workspace = "emptym" }))
+hl.bind(mainMod .. " + SHIFT + Right", hl.dsp.focus({ workspace = "m+1" }))
+hl.bind(mainMod .. " + SHIFT + Left", hl.dsp.focus({ workspace = "m-1" }))
+hl.bind(mainMod .. " + SHIFT + Down", hl.dsp.focus({ workspace = "emptym" }))
 
 -- Mouse Wheel Workspace Cycling on Current Monitor
 -- hl.bind(mainMod .. " + SHIFT + mouse_down", hl.dsp.focus({ workspace = "m-1" }))
@@ -461,11 +500,11 @@ hl.bind(mainMod .. " + SHIFT + Down",   hl.dsp.focus({ workspace = "emptym" }))
 bind_locked(mainMod .. " + CTRL + SHIFT + ALT + Return", "/home/nyrfhello/.local/bin/toggle-network")
 
 -- System Memory / RAM Cache Flush (Interactive & Silent Numpad Trigger)
-hl.bind(mainMod .. " + CTRL + SHIFT + ALT + Backspace", hl.dsp.exec_cmd('/home/nyrfhello/.local/bin/clean-ram'))
-hl.bind("KP_Enter",                                     hl.dsp.exec_cmd('/home/nyrfhello/.local/bin/clean-ram --silent'))
+hl.bind(mainMod .. " + CTRL + SHIFT + ALT + Backspace", hl.dsp.exec_cmd("/home/nyrfhello/.local/bin/clean-ram"))
+hl.bind("KP_Enter", hl.dsp.exec_cmd("/home/nyrfhello/.local/bin/clean-ram --silent"))
 
 -- Silent Faillock Lockout Failsafe Reset
-hl.bind(mainMod .. " + CTRL + SHIFT + ALT + mouse:273",  hl.dsp.exec_cmd('/home/nyrfhello/.local/bin/faillock-failsafe'))
+hl.bind(mainMod .. " + CTRL + SHIFT + ALT + mouse:273", hl.dsp.exec_cmd("/home/nyrfhello/.local/bin/faillock-failsafe"))
 
 -- ============================================================================
 -- LOCKED CONFIRMATION SUBMAP DEFINITION
@@ -474,44 +513,44 @@ hl.bind(mainMod .. " + CTRL + SHIFT + ALT + mouse:273",  hl.dsp.exec_cmd('/home/
 -- shortcuts switch targets and reset the 2.5s window.
 -- ============================================================================
 hl.define_submap("locked_confirm", function()
-    -- Right-click (mouse:273) with or without held modifiers confirms & triggers polkit
-    local right_click_keys = {
-        "mouse:273",
-        "SUPER + mouse:273",
-        "SHIFT + mouse:273",
-        "ALT + mouse:273",
-        "CTRL + mouse:273",
-        "SUPER + SHIFT + mouse:273",
-        "SUPER + ALT + mouse:273",
-        "SUPER + CTRL + mouse:273",
-        "SUPER + CTRL + SHIFT + mouse:273",
-        "SUPER + CTRL + SHIFT + ALT + mouse:273",
-    }
-    for _, k in ipairs(right_click_keys) do
-        hl.bind(k, confirm_locked, { mouse = true })
-    end
+	-- Right-click (mouse:273) with or without held modifiers confirms & triggers polkit
+	local right_click_keys = {
+		"mouse:273",
+		"SUPER + mouse:273",
+		"SHIFT + mouse:273",
+		"ALT + mouse:273",
+		"CTRL + mouse:273",
+		"SUPER + SHIFT + mouse:273",
+		"SUPER + ALT + mouse:273",
+		"SUPER + CTRL + mouse:273",
+		"SUPER + CTRL + SHIFT + mouse:273",
+		"SUPER + CTRL + SHIFT + ALT + mouse:273",
+	}
+	for _, k in ipairs(right_click_keys) do
+		hl.bind(k, confirm_locked, { mouse = true })
+	end
 
-    -- Allow switching to another locked shortcut seamlessly within the 2.5s window
-    for _, b in ipairs(locked_binds) do
-        hl.bind(b.key, b.on_submap, b.opts)
-    end
+	-- Allow switching to another locked shortcut seamlessly within the 2.5s window
+	for _, b in ipairs(locked_binds) do
+		hl.bind(b.key, b.on_submap, b.opts)
+	end
 
-    -- Any other mouse button immediately cancels
-    local cancel_mouse_keys = {
-        "mouse:272",
-        "SUPER + mouse:272",
-        "SHIFT + mouse:272",
-        "mouse:274",
-        "mouse_up",
-        "mouse_down",
-    }
-    for _, k in ipairs(cancel_mouse_keys) do
-        hl.bind(k, cancel_locked, { mouse = true })
-    end
+	-- Any other mouse button immediately cancels
+	local cancel_mouse_keys = {
+		"mouse:272",
+		"SUPER + mouse:272",
+		"SHIFT + mouse:272",
+		"mouse:274",
+		"mouse_up",
+		"mouse_down",
+	}
+	for _, k in ipairs(cancel_mouse_keys) do
+		hl.bind(k, cancel_locked, { mouse = true })
+	end
 
-    -- Escape cancels explicitly
-    hl.bind("escape", cancel_locked)
+	-- Escape cancels explicitly
+	hl.bind("escape", cancel_locked)
 
-    -- Any other keyboard key immediately cancels
-    hl.bind("catchall", cancel_locked)
+	-- Any other keyboard key immediately cancels
+	hl.bind("catchall", cancel_locked)
 end)
