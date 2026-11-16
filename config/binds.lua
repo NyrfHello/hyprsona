@@ -501,7 +501,7 @@ bind_locked(mainMod .. " + CTRL + SHIFT + ALT + Return", "/home/nyrfhello/.local
 
 -- System Memory / RAM Cache Flush (Interactive & Silent Numpad Trigger)
 hl.bind(mainMod .. " + CTRL + SHIFT + ALT + Backspace", hl.dsp.exec_cmd("/home/nyrfhello/.local/bin/clean-ram"))
-hl.bind("KP_Enter", hl.dsp.exec_cmd("/home/nyrfhello/.local/bin/clean-ram --silent"))
+-- hl.bind("KP_Enter", hl.dsp.exec_cmd("/home/nyrfhello/.local/bin/clean-ram --silent"))
 
 -- Silent Faillock Lockout Failsafe Reset
 hl.bind(mainMod .. " + CTRL + SHIFT + ALT + mouse:273", hl.dsp.exec_cmd("/home/nyrfhello/.local/bin/faillock-failsafe"))
@@ -513,21 +513,34 @@ hl.bind(mainMod .. " + CTRL + SHIFT + ALT + mouse:273", hl.dsp.exec_cmd("/home/n
 -- shortcuts switch targets and reset the 2.5s window.
 -- ============================================================================
 hl.define_submap("locked_confirm", function()
-	-- Right-click (mouse:273) with or without held modifiers confirms & triggers polkit
-	local right_click_keys = {
-		"mouse:273",
-		"SUPER + mouse:273",
-		"SHIFT + mouse:273",
-		"ALT + mouse:273",
-		"CTRL + mouse:273",
-		"SUPER + SHIFT + mouse:273",
-		"SUPER + ALT + mouse:273",
-		"SUPER + CTRL + mouse:273",
-		"SUPER + CTRL + SHIFT + mouse:273",
-		"SUPER + CTRL + SHIFT + ALT + mouse:273",
+	-- Confirmation triggers: Right-click (mouse:273) or KP_Enter (with or without held modifiers)
+	local confirm_keys = {
+		-- Right-click mouse triggers
+		{ key = "mouse:273", mouse = true },
+		{ key = "SUPER + mouse:273", mouse = true },
+		{ key = "SHIFT + mouse:273", mouse = true },
+		{ key = "ALT + mouse:273", mouse = true },
+		{ key = "CTRL + mouse:273", mouse = true },
+		{ key = "SUPER + SHIFT + mouse:273", mouse = true },
+		{ key = "SUPER + ALT + mouse:273", mouse = true },
+		{ key = "SUPER + CTRL + mouse:273", mouse = true },
+		{ key = "SUPER + CTRL + SHIFT + mouse:273", mouse = true },
+		{ key = "SUPER + CTRL + SHIFT + ALT + mouse:273", mouse = true },
+
+		-- Keypad Enter triggers
+		{ key = "KP_Enter" },
+		{ key = "SUPER + KP_Enter" },
+		{ key = "SHIFT + KP_Enter" },
+		{ key = "ALT + KP_Enter" },
+		{ key = "CTRL + KP_Enter" },
+		{ key = "SUPER + SHIFT + KP_Enter" },
+		{ key = "SUPER + ALT + KP_Enter" },
+		{ key = "SUPER + CTRL + KP_Enter" },
+		{ key = "SUPER + CTRL + SHIFT + KP_Enter" },
+		{ key = "SUPER + CTRL + SHIFT + ALT + KP_Enter" },
 	}
-	for _, k in ipairs(right_click_keys) do
-		hl.bind(k, confirm_locked, { mouse = true })
+	for _, k in ipairs(confirm_keys) do
+		hl.bind(k.key, confirm_locked, k.mouse and { mouse = true } or nil)
 	end
 
 	-- Allow switching to another locked shortcut seamlessly within the 2.5s window
