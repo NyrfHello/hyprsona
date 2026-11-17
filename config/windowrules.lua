@@ -29,6 +29,7 @@ hl.window_rule({
 	fullscreen_state = 2,
 	size = { "monitor_w", "monitor_h" },
 	sync_fullscreen = true,
+	opacity = "1.0 override 1.0 override",
 })
 hl.window_rule({
 	match = {
@@ -44,7 +45,7 @@ hl.window_rule({
 -- Limbus Company (AppID 1973530) - ensure proper fullscreen & mouse capture
 hl.window_rule({
 	name = "limbus-company",
-	match = { class = "^(steam_app_1973530|LimbusCompany\\.exe)$" },
+	match = { class = "^(steam_app_1973530|LimbusCompany\\.exe|gamescope)$" },
 	content = "game",
 	float = false,
 	decorate = false,
@@ -106,6 +107,8 @@ local unity = "^([Uu]nity.*|[Uu]nity[Hh]ub.*)$"
 
 hl.window_rule({ match = { class = browsers }, opacity = "1.0 override 1.0 override" })
 hl.window_rule({ match = { class = unity }, opacity = "1.0 override 1.0 override" })
+hl.window_rule({ match = { class = "^(steam_app.*|gamescope)$" }, opacity = "1.0 override 1.0 override" })
+hl.window_rule({ match = { title = "^(.*[Ll]imbus.*)$" }, opacity = "1.0 override 1.0 override" })
 -- hl.window_rule({ match = { class = "^([Aa]udacious.*)$" }, opacity = "0.44 override 0.44 override" })
 hl.window_rule({ match = { class = "^(org\\.kde\\.dolphin)$" }, opacity = "0.75 override 0.75 override" })
 hl.window_rule({ match = { class = terminals }, opacity = "1.0 override" }) -- Override opacity in favor of terminal settings for opacity. If your terminal doesn't support transparency, you can remove this rule.
