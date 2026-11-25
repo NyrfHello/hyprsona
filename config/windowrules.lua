@@ -109,6 +109,7 @@ hl.window_rule({ match = { class = browsers }, opacity = "1.0 override 1.0 overr
 hl.window_rule({ match = { class = unity }, opacity = "1.0 override 1.0 override" })
 hl.window_rule({ match = { class = "^(steam_app.*|gamescope)$" }, opacity = "1.0 override 1.0 override" })
 hl.window_rule({ match = { title = "^(.*[Ll]imbus.*)$" }, opacity = "1.0 override 1.0 override" })
+hl.window_rule({ match = { class = "^([Ww]aydroid.*)$" }, opacity = "1.0 override 1.0 override" })
 -- hl.window_rule({ match = { class = "^([Aa]udacious.*)$" }, opacity = "0.44 override 0.44 override" })
 hl.window_rule({ match = { class = "^(org\\.kde\\.dolphin)$" }, opacity = "0.75 override 0.75 override" })
 hl.window_rule({ match = { class = terminals }, opacity = "1.0 override" }) -- Override opacity in favor of terminal settings for opacity. If your terminal doesn't support transparency, you can remove this rule.

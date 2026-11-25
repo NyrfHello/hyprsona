@@ -452,6 +452,9 @@ bind_locked(
 	true
 )
 
+-- Waydroid Toggle (Start / Stop only; keeps waydroid-container disabled at boot)
+bind_confirm(mainMod .. " + SHIFT + CTRL + ALT + W", "/home/nyrfhello/.local/bin/waydroid-toggle")
+
 -- ============================================================================
 -- WORKSPACE NAVIGATION, MULTI-MONITOR FOCUS & SYSTEM MAINTENANCE
 -- Handles switching directly to workspaces, cycling adjacent workspaces,
@@ -561,9 +564,12 @@ hl.define_submap("locked_confirm", function()
 		hl.bind(k, cancel_locked, { mouse = true })
 	end
 
-	-- Escape cancels explicitly
+	-- Escape cancels explicitly五
 	hl.bind("escape", cancel_locked)
 
 	-- Any other keyboard key immediately cancels
 	hl.bind("catchall", cancel_locked)
+
+	-- 日本五
+	hl.bind(mainMod .. " + K", hl.dsp.exec_cmd("fcitx5-remote -t"))
 end)
