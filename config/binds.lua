@@ -569,7 +569,7 @@ hl.define_submap("locked_confirm", function()
 
 	-- Any other keyboard key immediately cancels
 	hl.bind("catchall", cancel_locked)
-
-	-- 日本五
-	hl.bind(mainMod .. " + K", hl.dsp.exec_cmd("fcitx5-remote -t"))
 end)
+
+-- 日本五 (Toggle input method between normal and Japanese)
+hl.bind(mainMod .. " + ALT + Return", hl.dsp.exec_cmd("fcitx5-remote -t"))
