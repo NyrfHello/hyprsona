@@ -483,7 +483,7 @@ end
 
 -- Alternative Workspace Focus Using SUPER + ALT (1..NUM_WPM)
 -- for i = 1, NUM_WPM do
---     hl.bind(mainMod .. " + ALT + " .. digitCode(i), hl.dsp.focus({ workspace = tostring(i) }))
+--     hl.bind(mainMod .. " + TAB + " .. digitCode(i), hl.dsp.focus({ workspace = tostring(i) }))
 -- end
 
 -- Relative Workspace Navigation (Next, Previous, and Next Empty Workspace on Current Monitor)
@@ -492,8 +492,8 @@ hl.bind(mainMod .. " + SHIFT + Left", hl.dsp.focus({ workspace = "m-1" }))
 hl.bind(mainMod .. " + SHIFT + Down", hl.dsp.focus({ workspace = "emptym" }))
 
 -- Mouse Wheel Workspace Cycling on Current Monitor
--- hl.bind(mainMod .. " + SHIFT + mouse_down", hl.dsp.focus({ workspace = "m-1" }))
--- hl.bind(mainMod .. " + SHIFT + mouse_up",   hl.dsp.focus({ workspace = "m+1" }))
+hl.bind(mainMod .. " + SHIFT + mouse_down", hl.dsp.focus({ workspace = "m-1" }))
+hl.bind(mainMod .. " + SHIFT + mouse_up",   hl.dsp.focus({ workspace = "m+1" }))
 
 -- Special Workspace (Scratchpad) Move & Toggle
 -- hl.bind(mainMod .. " + SHIFT + S",     hl.dsp.window.move({ workspace = "special" }))
