@@ -377,7 +377,7 @@ hl.bind("Print", hl.dsp.exec_cmd(noctCall .. "screenshot-region"))
 hl.bind(mainMod .. " + Print", hl.dsp.exec_cmd(noctCall .. "screenshot-fullscreen"))
 
 -- Theming & Wallpaper Picker
--- hl.bind(mainMod .. " + ALT + W",       hl.dsp.exec_cmd(noctCall .. "panel-toggle nomadcxx/gslapper:picker"))
+bind_confirm(mainMod .. " + ALT + W", noctCall .. "panel-toggle nomadcxx/gslapper:picker")
 
 -- Clipboard History Manager
 bind_confirm(mainMod .. " + ALT + V ", noctCall .. "panel-toggle clipboard")
