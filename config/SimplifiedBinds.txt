@@ -20,7 +20,6 @@ local apps = {
     wordcraft    = "wordcraft",
     horizon      = "horizon",
     sober        = "sober-gaming",
-    figma        = "figma-linux",
     agy          = "kitty -e agy",
     btop         = "kitty -e btop",
     ncdu         = "kitty -e ncdu",
@@ -210,7 +209,6 @@ hl.bind(mainMod .. " + B",       hl.dsp.exec_cmd(apps.btop))
 hl.bind(mainMod .. " + O",       hl.dsp.exec_cmd(apps.agy))
 hl.bind(mainMod .. " + N",       hl.dsp.exec_cmd(apps.ncdu))
 hl.bind(mainMod .. " + U",       hl.dsp.exec_cmd(apps.cachy_hello))
-hl.bind(mainMod .. " + H",       hl.dsp.exec_cmd(apps.figma))
 hl.bind(mainMod .. " + R",       hl.dsp.exec_cmd(launchPrefix .. apps.terminal))
 hl.bind(mainMod .. " + F",       hl.dsp.exec_cmd(launchPrefix .. apps.file_manager))
 hl.bind(mainMod .. " + E",       hl.dsp.exec_cmd(launchPrefix .. apps.editor))
