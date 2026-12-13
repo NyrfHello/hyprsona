@@ -296,7 +296,7 @@ hl.bind(mainMod .. " + SHIFT + CTRL + ALT + P", hl.dsp.exec_cmd("noctalia msg po
 bind_confirm(mainMod .. " + ALT + N", noctCall .. "panel-toggle control-center network")
 bind_locked(mainMod .. " + SHIFT + Tab", noctCall .. "panel-toggle launcher")
 hl.bind(mainMod .. " + period", hl.dsp.exec_cmd(noctCall .. "panel-toggle launcher /emo"))
-bind_locked(mainMod .. " + ALT + U", "kitty -e retro-uninstaller")
+bind_locked(mainMod .. " + ALT + U", "kitty -e smfl")
 
 -- hl.bind(mainMod .. " + BackSpace",  hl.dsp.exec_cmd("noctalia msg plugin noctalia/screen_recorder:service all toggle"))
 -- hl.bind(mainMod .. " + L",          hl.dsp.exec_cmd(noctCall .. "session lock"))
