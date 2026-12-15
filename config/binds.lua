@@ -390,7 +390,7 @@ bind_confirm(mainMod .. " + ALT + V ", noctCall .. "panel-toggle clipboard")
 -- Media, Creative, Gaming & System Monitoring Apps
 bind_confirm(mainMod .. " + SHIFT + Z", "audacious")
 bind_confirm(mainMod .. " + SHIFT + V", "wordcraft")
-bind_confirm(mainMod .. " + SHIFT + K", "sober-gaming")
+bind_confirm(mainMod .. " + SHIFT + K", "/usr/bin/flatpak run --branch=stable --arch=x86_64 --command=sober org.vinegarhq.Sober")
 bind_confirm(mainMod .. " + SHIFT + B", "kitty -e btop")
 bind_locked(mainMod .. " + SHIFT + O", "kitty -e agy")
 bind_locked(mainMod .. " + SHIFT + N", "kitty -e ncdu")

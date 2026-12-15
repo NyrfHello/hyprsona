@@ -19,7 +19,7 @@ local apps = {
     music        = "audacious",
     wordcraft    = "wordcraft",
     horizon      = "horizon",
-    sober        = "sober-gaming",
+    sober        = "/usr/bin/flatpak run --branch=stable --arch=x86_64 --command=sober org.vinegarhq.Sober",
     agy          = "kitty -e agy",
     btop         = "kitty -e btop",
     ncdu         = "kitty -e ncdu",
