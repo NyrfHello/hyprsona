@@ -406,7 +406,7 @@ bind_confirm(mainMod .. " + SHIFT + G", BROWSER .. " https://github.com/nyrfhell
 bind_confirm(mainMod .. " + SHIFT + A", BROWSER .. " https://gemini.google.com/u/2/app")
 bind_confirm(mainMod .. " + SHIFT + P", BROWSER .. " https://pinterest.com")
 bind_confirm(mainMod .. " + ALT + T",   BROWSER .. " https://reddit.com")
-bind_confirm(mainMod .. " + SHIFT + D", BROWSER .. " https://discord.com")
+bind_confirm(mainMod .. " + ALT + D", BROWSER .. " https://discord.com")
 bind_confirm(mainMod .. " + SHIFT + T", BROWSER .. " https://tiktok.com/foryou")
 bind_confirm(mainMod .. " + SHIFT + J", BROWSER .. " https://mail.google.com/mail/u/1/#inbox")
 bind_confirm(mainMod .. " + SHIFT + I", BROWSER .. " --incognito")
