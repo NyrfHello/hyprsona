@@ -399,18 +399,100 @@ bind_confirm(mainMod .. " + SHIFT + F", "gridcraft")
 bind_confirm(mainMod .. " + SHIFT + H", "horizon-launcher")
 bind_confirm(mainMod .. " + SHIFT + M", "horizon")
 
--- Browser & Web Application Shortcuts (Standalone: 2.5s right-click confirmation gate)
-bind_confirm(mainMod .. " + SHIFT + S", BROWSER, { description = "Open browser" })
-bind_confirm(mainMod .. " + SHIFT + Y", BROWSER .. " https://youtube.com")
-bind_confirm(mainMod .. " + SHIFT + G", BROWSER .. " https://github.com/nyrfhello")
-bind_confirm(mainMod .. " + SHIFT + A", BROWSER .. " https://gemini.google.com/u/2/app")
-bind_confirm(mainMod .. " + SHIFT + P", BROWSER .. " https://pinterest.com")
-bind_confirm(mainMod .. " + ALT + T",   BROWSER .. " https://reddit.com")
-bind_confirm(mainMod .. " + ALT + D",   BROWSER .. " https://discord.com/channels/@me")
-bind_confirm(mainMod .. " + SHIFT + C", BROWSER .. " https://canva.com")
-bind_confirm(mainMod .. " + SHIFT + T", BROWSER .. " https://tiktok.com/foryou")
-bind_confirm(mainMod .. " + SHIFT + J", BROWSER .. " https://mail.google.com/mail/u/1/#inbox")
-bind_confirm(mainMod .. " + SHIFT + I", BROWSER .. " --incognito")
+-- ============================================================================
+-- BROWSER & WEB APPLICATION SUBMAP (SUPER + SHIFT + S)
+-- - Tap a letter -> enters locked_confirm (right-click / KP_Enter to open site)
+-- - Press KP_Enter / right-click immediately, or touch nothing -> opens plain browser
+-- - Press Escape, left-click, or any unmapped key -> cancels
+-- ============================================================================
+local web_session_token = 0
+
+local function cancel_web()
+	web_session_token = web_session_token + 1
+	hl.dispatch(hl.dsp.submap("reset"))
+end
+
+local function open_plain_browser()
+	web_session_token = web_session_token + 1
+	hl.dispatch(hl.dsp.submap("reset"))
+	hl.exec_cmd(BROWSER)
+end
+
+local function enter_web_submap()
+	web_session_token = web_session_token + 1
+	local current_token = web_session_token
+	hl.dispatch(hl.dsp.submap("web_apps"))
+
+	hl.timer(function()
+		if current_token == web_session_token then
+			open_plain_browser() -- swap to cancel_web() if you want timeout to cancel instead
+		end
+	end, { timeout = 1725, type = "oneshot" })
+end
+
+-- Main bind: SUPER + SHIFT + S
+hl.bind(mainMod .. " + SHIFT + S", enter_web_submap, { description = "Open browser / web apps" })
+
+-- Allow switching into web_apps seamlessly if already in locked_confirm
+table.insert(locked_binds, {
+	key = mainMod .. " + SHIFT + S",
+	on_submap = function()
+		locked_session_token = locked_session_token + 1
+		pending_locked_cmd = nil
+		enter_web_submap()
+	end,
+})
+
+local web_apps = {
+	{ key = "y", cmd = BROWSER .. " https://youtube.com" },
+	{ key = "g", cmd = BROWSER .. " https://github.com/nyrfhello" },
+	{ key = "a", cmd = BROWSER .. " https://gemini.google.com/u/2/app" },
+	{ key = "p", cmd = BROWSER .. " https://pinterest.com" },
+	{ key = "r", cmd = BROWSER .. " https://reddit.com" },
+	{ key = "d", cmd = BROWSER .. " https://discord.com/channels/@me" },
+	{ key = "c", cmd = BROWSER .. " https://canva.com" },
+	{ key = "x", cmd = BROWSER .. " https://x.com" },
+	{ key = "t", cmd = BROWSER .. " https://tiktok.com/foryou" },
+	{ key = "m", cmd = BROWSER .. " https://mail.google.com/mail/u/1/#inbox" },
+	{ key = "i", cmd = BROWSER .. " --incognito" },
+}
+
+hl.define_submap("web_apps", function()
+	-- Website letters -> hand off to locked_confirm
+	-- Covers releasing SUPER/SHIFT or still holding either/both
+	for _, app in ipairs(web_apps) do
+		local function pick_app()
+			web_session_token = web_session_token + 1
+			prepare_locked(app.cmd)
+		end
+		hl.bind(app.key, pick_app)
+		hl.bind(mainMod .. " + " .. app.key, pick_app)
+		hl.bind("SHIFT + " .. app.key, pick_app)
+		hl.bind(mainMod .. " + SHIFT + " .. app.key, pick_app)
+	end
+
+	-- Immediate plain browser on KP_Enter or right-click (with or without held modifiers)
+	local browser_confirm_keys = {
+		{ key = "KP_Enter" },
+		{ key = mainMod .. " + KP_Enter" },
+		{ key = "SHIFT + KP_Enter" },
+		{ key = mainMod .. " + SHIFT + KP_Enter" },
+		{ key = "mouse:273", mouse = true },
+		{ key = mainMod .. " + mouse:273", mouse = true },
+		{ key = "SHIFT + mouse:273", mouse = true },
+		{ key = mainMod .. " + SHIFT + mouse:273", mouse = true },
+	}
+	for _, k in ipairs(browser_confirm_keys) do
+		hl.bind(k.key, open_plain_browser, k.mouse and { mouse = true } or nil)
+	end
+
+	-- Cancel on Escape, other mouse buttons, or any unmapped key
+	hl.bind("escape", cancel_web)
+	for _, m in ipairs({ "mouse:272", "SUPER + mouse:272", "SHIFT + mouse:272", "mouse:274", "mouse_up", "mouse_down" }) do
+		hl.bind(m, cancel_web, { mouse = true })
+	end
+	hl.bind("catchall", cancel_web)
+end)
 
 -- Core Desktop Apps (Terminal has 30-second Linux find grace period; others standalone)
 bind_locked(mainMod .. " + SHIFT + R", launchPrefix .. TERMINAL, nil, term_lock, term_check)
