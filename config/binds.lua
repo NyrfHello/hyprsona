@@ -501,7 +501,7 @@ bind_locked(mainMod .. " + SHIFT + X", launchPrefix .. " " .. EDITOR)
 bind_confirm(mainMod .. " + SHIFT + L", "/home/nyrfhello/.local/bin/launch-game")
 bind_confirm(mainMod .. " + ALT + L", "/home/nyrfhello/.local/bin/launch-game steam://rungameid/1973530")
 bind_locked(mainMod .. " + SHIFT + D", launchPrefix .. " " .. MESSAGE)
-bind_locked(mainMod .. " + ALT + C", launchPrefix .. " " .. CODE)
+bind_locked(mainMod .. " + SHIFT + C", launchPrefix .. " " .. CODE)
 bind_locked(mainMod .. " + ALT + V", launchPrefix .. " " .. CODE2)
 bind_locked(mainMod .. " + SHIFT + W", launchPrefix .. " " .. CHAT)
 
