@@ -396,8 +396,8 @@ bind_locked(mainMod .. " + SHIFT + O", "kitty -e agy")
 bind_locked(mainMod .. " + SHIFT + N", "kitty -e ncdu")
 bind_locked(mainMod .. " + SHIFT + U", "kitty -e cachyos-hello")
 bind_confirm(mainMod .. " + SHIFT + F", "gridcraft")
-bind_confirm(mainMod .. " + SHIFT + H", "horizon-launcher")
-bind_confirm(mainMod .. " + SHIFT + M", "horizon")
+-- bind_confirm(mainMod .. " + SHIFT + H", "horizon-launcher")
+-- bind_confirm(mainMod .. " + SHIFT + M", "horizon")
 
 -- ============================================================================
 -- BROWSER & WEB APPLICATION SUBMAP (SUPER + SHIFT + S)
